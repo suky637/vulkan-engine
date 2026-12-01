@@ -56,6 +56,7 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
             vk::PipelineBindPoint::GRAPHICS,
             data.pipeline,
         );
+        device.cmd_bind_vertex_buffers(*command_buffer, 0, &[data.vertex_buffer], &[0]);
         device.cmd_draw(*command_buffer, 3, 1, 0, 0);
         device.cmd_end_render_pass(*command_buffer);
 

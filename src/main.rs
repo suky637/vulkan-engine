@@ -19,6 +19,8 @@ mod presentation;
 mod queue_family_indices;
 mod render_pass;
 mod swapchain;
+mod vertex;
+mod vertex_buffer;
 
 use anyhow::{Result, anyhow};
 
@@ -57,6 +59,8 @@ use presentation::*;
 use queue_family_indices::*;
 use render_pass::*;
 use swapchain::*;
+use vertex::*;
+use vertex_buffer::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
 
