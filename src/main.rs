@@ -15,10 +15,10 @@ mod instance;
 mod logical_device;
 mod physical_device;
 mod pipeline;
+mod presentation;
 mod queue_family_indices;
 mod render_pass;
 mod swapchain;
-mod presentation;
 
 use anyhow::{Result, anyhow};
 
@@ -53,10 +53,10 @@ use instance::create_instance;
 use logical_device::*;
 use physical_device::*;
 use pipeline::*;
+use presentation::*;
 use queue_family_indices::*;
 use render_pass::*;
 use swapchain::*;
-use presentation::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
 
@@ -81,17 +81,26 @@ fn main() -> Result<()> {
         .build(&event_loop)?;
 
     let mut app = unsafe { App::create(&window)? };
+    let mut minimized = false;
 
     let _ = event_loop.run(move |event, elwt| match event {
         Event::AboutToWait => window.request_redraw(),
         Event::WindowEvent { event, .. } => match event {
-            WindowEvent::RedrawRequested if !elwt.exiting() => {
+            WindowEvent::RedrawRequested if !elwt.exiting() && !minimized => {
                 unsafe { app.render(&window) }.unwrap()
             }
             WindowEvent::CloseRequested => {
                 elwt.exit();
                 unsafe {
                     app.destroy();
+                }
+            }
+            WindowEvent::Resized(size) => {
+                if size.width == 0 || size.height == 0 {
+                    minimized = true;
+                } else {
+                    minimized = false;
+                    app.resized = true;
                 }
             }
             _ => {}
