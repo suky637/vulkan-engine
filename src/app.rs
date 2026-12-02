@@ -80,8 +80,8 @@ impl App {
                 .wait_for_fences(&[image_in_flight], true, u64::MAX)?;
         }
 
-        //self.data.images_in_flight[image_index] = in_flight_fence;
-        self.data.images_in_flight[image_index] = self.data.in_flight_fences[self.frame];
+        self.data.images_in_flight[image_index] = in_flight_fence; // TODO 
+        //self.data.images_in_flight[image_index] = self.data.in_flight_fences[self.frame];
 
         self.update_uniform_buffer(image_index)?;
 
@@ -128,6 +128,7 @@ impl App {
         self.device.device_wait_idle().unwrap(); // From Presentation
 
         self.destroy_swapchain();
+        
         self.device.destroy_buffer(self.data.index_buffer, None);
         self.device.free_memory(self.data.index_buffer_memory, None);
         self.device.destroy_buffer(self.data.vertex_buffer, None);
@@ -164,6 +165,25 @@ impl App {
 
         self.instance.destroy_surface_khr(self.data.surface, None);
         self.instance.destroy_instance(None);
+         /*
+        self.data.in_flight_fences.iter().for_each(|f| self.device.destroy_fence(*f, None));
+                self.data.render_finished_semaphores.iter().for_each(|s| self.device.destroy_semaphore(*s, None));
+                self.data.image_available_semaphores.iter().for_each(|s| self.device.destroy_semaphore(*s, None));
+                self.device.free_memory(self.data.index_buffer_memory, None);
+                self.device.destroy_buffer(self.data.index_buffer, None);
+                self.device.free_memory(self.data.vertex_buffer_memory, None);
+                self.device.destroy_buffer(self.data.vertex_buffer, None);
+                self.device.destroy_command_pool(self.data.command_pool, None);
+                self.device.destroy_descriptor_set_layout(self.data.descriptor_set_layout, None);
+                self.device.destroy_device(None);
+                self.instance.destroy_surface_khr(self.data.surface, None);
+        
+                if VALIDATION_ENABLED {
+                    self.instance.destroy_debug_utils_messenger_ext(self.data.messenger, None);
+                }
+        
+                self.instance.destroy_instance(None);
+                */
     }
 
     unsafe fn recreate_swapchain(&mut self, window: &Window) -> Result<()> {
@@ -211,16 +231,31 @@ impl App {
             .iter()
             .for_each(|v| self.device.destroy_image_view(*v, None));
         self.device.destroy_swapchain_khr(self.data.swapchain, None);
+         /*
+        self.device.free_command_buffers(self.data.command_pool, &self.data.command_buffers);
+               self.device.destroy_descriptor_pool(self.data.descriptor_pool, None);
+               self.data.uniform_buffers_memory.iter().for_each(|m| self.device.free_memory(*m, None));
+               self.data.uniform_buffers.iter().for_each(|b| self.device.destroy_buffer(*b, None));
+               self.data.framebuffers.iter().for_each(|f| self.device.destroy_framebuffer(*f, None));
+               self.device.destroy_pipeline(self.data.pipeline, None);
+               self.device.destroy_pipeline_layout(self.data.pipeline_layout, None);
+               self.device.destroy_render_pass(self.data.render_pass, None);
+               self.data.swapchain_image_views.iter().for_each(|v| self.device.destroy_image_view(*v, None));
+               self.device.destroy_swapchain_khr(self.data.swapchain, None);
+               */
     }
 
     unsafe fn update_uniform_buffer(&self, image_index: usize) -> Result<()> {
         let time = self.start.elapsed().as_secs_f32();
 
-        let model = Mat4::from_axis_angle(vec3(0.0, 0.0, 1.0), Deg(90.0) * time);
+        let model = Mat4::from_axis_angle(
+            vec3(0.0, 0.0, 1.0),
+            Deg(90.0) * time
+        );
 
         let view = Mat4::look_at_rh(
-            point3(2.0, 2.0, 2.0),
-            point3(0.0, 0.0, 0.0),
+            point3::<f32>(2.0, 2.0, 2.0),
+            point3::<f32>(0.0, 0.0, 0.0),
             vec3(0.0, 0.0, 1.0),
         );
 

@@ -3,8 +3,8 @@ use std::mem::size_of;
 
 use cgmath::{vec2, vec3};
 
-type Vec2 = cgmath::Vector2<f32>;
-type Vec3 = cgmath::Vector3<f32>;
+pub type Vec2 = cgmath::Vector2<f32>;
+pub type Vec3 = cgmath::Vector3<f32>;
 
 pub static VERTICES: [Vertex; 4] = [
     Vertex::new(vec2(-0.5, -0.5), vec3(1.0, 0.0, 0.0)),

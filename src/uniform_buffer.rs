@@ -3,8 +3,10 @@ use crate::*;
 pub type Mat4 = cgmath::Matrix4<f32>;
 
 #[repr(C)]
-#[derive(Clone, Copy, Debug)]
+#[derive(Copy, Clone, Debug)]
 pub struct UniformBufferObject {
+    //pub foo: Vec2,
+    //_padding: [u8; 8],
     pub model: Mat4,
     pub view: Mat4,
     pub proj: Mat4
@@ -23,8 +25,11 @@ pub unsafe fn create_descriptor_set_layout(device: &Device, data: &mut AppData) 
     
     data.descriptor_set_layout = device.create_descriptor_set_layout(&info, None)?;
     
+    /*
     let set_layouts = &[data.descriptor_set_layout];
-    //let layout_info = vk::PipelineLayoutCreateInfo::builder().set_layouts(set_layouts);
+    let layout_info = vk::PipelineLayoutCreateInfo::builder()
+        .set_layouts(set_layouts);
+         */
     
     Ok(())
 }
