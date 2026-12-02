@@ -8,9 +8,13 @@
 
 mod app;
 mod appdata;
+mod buffer;
 mod command_buffers;
 mod debug;
+mod descriptor_pool;
+mod descriptor_sets;
 mod framebuffers;
+mod index_buffer;
 mod instance;
 mod logical_device;
 mod physical_device;
@@ -19,6 +23,8 @@ mod presentation;
 mod queue_family_indices;
 mod render_pass;
 mod swapchain;
+mod texture;
+mod uniform_buffer;
 mod vertex;
 mod vertex_buffer;
 
@@ -48,9 +54,13 @@ use std::os::raw::c_void;
 
 use app::*;
 use appdata::*;
+use buffer::*;
 use command_buffers::*;
 use debug::*;
+use descriptor_pool::*;
+use descriptor_sets::*;
 use framebuffers::*;
+use index_buffer::*;
 use instance::create_instance;
 use logical_device::*;
 use physical_device::*;
@@ -59,6 +69,8 @@ use presentation::*;
 use queue_family_indices::*;
 use render_pass::*;
 use swapchain::*;
+use texture::*;
+use uniform_buffer::*;
 use vertex::*;
 use vertex_buffer::*;
 
