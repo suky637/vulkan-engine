@@ -25,6 +25,7 @@ mod render_pass;
 mod swapchain;
 mod texture;
 mod uniform_buffer;
+mod utils;
 mod vertex;
 mod vertex_buffer;
 
@@ -71,6 +72,7 @@ use render_pass::*;
 use swapchain::*;
 use texture::*;
 use uniform_buffer::*;
+use utils::*;
 use vertex::*;
 use vertex_buffer::*;
 
