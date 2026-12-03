@@ -10,7 +10,12 @@ pub extern "system" fn debug_callback(
     let message = unsafe { CStr::from_ptr(data.message) }.to_string_lossy();
 
     if severity >= vk::DebugUtilsMessageSeverityFlagsEXT::ERROR {
-        error!("({:?}) {}", type_, message);
+        error!(
+            "({:?}) {}\n{}",
+            type_,
+            message,
+            std::backtrace::Backtrace::force_capture()
+        );
     } else if severity >= vk::DebugUtilsMessageSeverityFlagsEXT::WARNING {
         warn!("({:?}) {}", type_, message);
     } else if severity >= vk::DebugUtilsMessageSeverityFlagsEXT::INFO {

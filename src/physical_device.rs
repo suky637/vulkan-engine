@@ -1,5 +1,3 @@
-use vulkanalia::vk::PFN_vkSubmitDebugUtilsMessageEXT;
-
 use crate::*;
 
 #[derive(Debug, Error)]
@@ -37,7 +35,7 @@ unsafe fn check_physical_device(
     if support.formats.is_empty() || support.present_modes.is_empty() {
         return Err(anyhow!(SuitabilityError("Insufficient swapchain support")));
     }
-    
+
     let features = instance.get_physical_device_features(physical_device);
     if features.sampler_anisotropy != vk::TRUE {
         return Err(anyhow!(SuitabilityError("No sampler anisotropy"))); // CONSIDER CHANGING IF UNAVAILABLE
