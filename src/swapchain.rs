@@ -25,6 +25,7 @@ impl SwapchainSupport {
 }
 
 pub unsafe fn create_swapchain_image_views(device: &Device, data: &mut AppData) -> Result<()> {
+    /*
     data.swapchain_image_views = data
         .swapchain_images
         .iter()
@@ -51,6 +52,12 @@ pub unsafe fn create_swapchain_image_views(device: &Device, data: &mut AppData) 
 
             device.create_image_view(&info, None)
         })
+        .collect::<Result<Vec<_>, _>>()?;
+         */
+    data.swapchain_image_views = data
+        .swapchain_images
+        .iter()
+        .map(|i| create_image_view(device, *i, data.swapchain_format))
         .collect::<Result<Vec<_>, _>>()?;
 
     Ok(())
