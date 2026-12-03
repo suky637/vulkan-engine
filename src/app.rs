@@ -130,24 +130,6 @@ impl App {
         self.device.device_wait_idle().unwrap(); // From Presentation
 
         self.destroy_swapchain();
-        self.device.destroy_sampler(self.data.texture_sampler, None);
-        self.device
-            .destroy_image_view(self.data.texture_image_view, None);
-        self.device.destroy_image(self.data.texture_image, None);
-        self.device
-            .free_memory(self.data.texture_image_memory, None);
-
-        self.device.destroy_buffer(self.data.index_buffer, None);
-        self.device.free_memory(self.data.index_buffer_memory, None);
-        self.device.destroy_buffer(self.data.vertex_buffer, None);
-        self.device
-            .free_memory(self.data.vertex_buffer_memory, None);
-
-        self.device
-            .destroy_descriptor_set_layout(self.data.descriptor_set_layout, None);
-        self.device.destroy_buffer(self.data.vertex_buffer, None);
-        self.device
-            .free_memory(self.data.vertex_buffer_memory, None);
 
         self.data
             .in_flight_fences
@@ -161,37 +143,45 @@ impl App {
             .image_available_semaphores
             .iter()
             .for_each(|s| self.device.destroy_semaphore(*s, None));
-
+        self.device.free_memory(self.data.index_buffer_memory, None);
+        self.device.destroy_buffer(self.data.index_buffer, None);
+        self.device
+            .free_memory(self.data.vertex_buffer_memory, None);
+        self.device.destroy_buffer(self.data.vertex_buffer, None);
+        self.device.destroy_sampler(self.data.texture_sampler, None);
+        self.device
+            .destroy_image_view(self.data.texture_image_view, None);
+        self.device
+            .free_memory(self.data.texture_image_memory, None);
+        self.device.destroy_image(self.data.texture_image, None);
         self.device
             .destroy_command_pool(self.data.command_pool, None);
-
+        self.device
+            .destroy_descriptor_set_layout(self.data.descriptor_set_layout, None);
         self.device.destroy_device(None);
+        self.instance.destroy_surface_khr(self.data.surface, None);
+
         if VALIDATION_ENABLED {
             self.instance
                 .destroy_debug_utils_messenger_ext(self.data.messenger, None);
         }
-
-        self.instance.destroy_surface_khr(self.data.surface, None);
         self.instance.destroy_instance(None);
         /*
-        self.data.in_flight_fences.iter().for_each(|f| self.device.destroy_fence(*f, None));
-                self.data.render_finished_semaphores.iter().for_each(|s| self.device.destroy_semaphore(*s, None));
-                self.data.image_available_semaphores.iter().for_each(|s| self.device.destroy_semaphore(*s, None));
-                self.device.free_memory(self.data.index_buffer_memory, None);
-                self.device.destroy_buffer(self.data.index_buffer, None);
-                self.device.free_memory(self.data.vertex_buffer_memory, None);
-                self.device.destroy_buffer(self.data.vertex_buffer, None);
-                self.device.destroy_command_pool(self.data.command_pool, None);
-                self.device.destroy_descriptor_set_layout(self.data.descriptor_set_layout, None);
-                self.device.destroy_device(None);
-                self.instance.destroy_surface_khr(self.data.surface, None);
+        self.device.free_memory(self.data.index_buffer_memory, None);
+        self.device.destroy_buffer(self.data.index_buffer, None);
+        self.device.free_memory(self.data.vertex_buffer_memory, None);
+        self.device.destroy_buffer(self.data.vertex_buffer, None);
+        self.device.destroy_command_pool(self.data.command_pool, None);
+        self.device.destroy_descriptor_set_layout(self.data.descriptor_set_layout, None);
+        self.device.destroy_device(None);
+        self.instance.destroy_surface_khr(self.data.surface, None);
 
-                if VALIDATION_ENABLED {
-                    self.instance.destroy_debug_utils_messenger_ext(self.data.messenger, None);
-                }
+        if VALIDATION_ENABLED {
+            self.instance.destroy_debug_utils_messenger_ext(self.data.messenger, None);
+        }
 
-                self.instance.destroy_instance(None);
-                */
+        self.instance.destroy_instance(None);
+        */
     }
 
     unsafe fn recreate_swapchain(&mut self, window: &Window) -> Result<()> {
