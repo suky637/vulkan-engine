@@ -27,6 +27,7 @@ mod texture;
 mod uniform_buffer;
 mod vertex;
 mod vertex_buffer;
+mod image_view;
 
 use anyhow::{Result, anyhow};
 
@@ -73,6 +74,7 @@ use texture::*;
 use uniform_buffer::*;
 use vertex::*;
 use vertex_buffer::*;
+use image_view::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
 
