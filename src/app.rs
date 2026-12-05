@@ -246,17 +246,19 @@ impl App {
     unsafe fn update_uniform_buffer(&self, image_index: usize) -> Result<()> {
         let time = self.start.elapsed().as_secs_f32();
 
-        let model = Mat4::from_axis_angle(vec3(0.0, 0.0, 1.0), Deg(90.0) * time);
+        //let model = Mat4::from_axis_angle(vec3(0.0, 0.0, 1.0), Deg(90.0) * time);
+        let model = Mat4::from_axis_angle(vec3(0.0, 0.0, 1.0), Deg(90.0) * time * time / 2.0);
 
         let view = Mat4::look_at_rh(
             point3::<f32>(2.0, 2.0, 2.0),
             point3::<f32>(0.0, 0.0, 0.0),
-            vec3(0.0, 0.0, 1.0),
+            //vec3(0.0, 0.0, 1.0),
+            vec3(time, 1.0, 1.0),
         );
 
         let mut proj = cgmath::perspective(
             Deg(45.0),
-            self.data.swapchain_extent.width as f32 / self.data.swapchain_extent.height as f32,
+            self.data.swapchain_extent.width as f32 / self.data.swapchain_extent.height as f32 ,
             0.1,
             10.0,
         );

@@ -8,7 +8,8 @@ pub unsafe fn create_texture_image(
     device: &Device,
     data: &mut AppData,
 ) -> Result<()> {
-    let image = File::open("resources/texture.png")?;
+    //let image = File::open("resources/texture.png")?;
+    let image = File::open(handle_texture())?;
 
     let decoder = png::Decoder::new(image);
     let mut reader = decoder.read_info()?;
