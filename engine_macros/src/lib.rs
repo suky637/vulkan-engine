@@ -1,5 +1,5 @@
 use proc_macro::TokenStream;
-use syn::{self, ItemStruct, parse_macro_input, token::Struct};
+use syn::{self, item::ItemStruct, parse_macro_input, token::Struct};
 use quote::quote;
 
 #[proc_macro_attribute]
