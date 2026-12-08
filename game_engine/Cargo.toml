@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 render_engine = { path = "../render_engine" }
+engine_macros = { path = "../engine_macros" }
