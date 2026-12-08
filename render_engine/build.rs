@@ -7,7 +7,7 @@ use std::{
 };
 
 static SHADERS_PATH: LazyLock<PathBuf> = LazyLock::new(|| {
-    canonicalize("./shaders/").expect("Failed to canonicalize shaders folder path")
+    canonicalize("../shaders/").expect("Failed to canonicalize shaders folder path")
 });
 
 fn main() {
