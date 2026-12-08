@@ -3,7 +3,6 @@ mod components;
 mod game_object;
 
 use render_engine;
-<<<<<<< HEAD
 use std::boxed::Box;
 
 trait Component {
@@ -42,8 +41,6 @@ impl GameObject {
         self.components.push(component);
     }
 }
-=======
->>>>>>> 273581182e98123911f3ac7110ad43533a98b469
 
 fn main() {
     let mut game_object = game_object::GameObject {
