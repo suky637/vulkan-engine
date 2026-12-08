@@ -1,5 +1,5 @@
 use crate::*;
-use std::{hash::Hasher, mem::size_of};
+use std::{hash::{Hash, Hasher}, mem::size_of};
 
 use cgmath::{vec2, vec3};
 

@@ -1,7 +1,7 @@
-use cgmath::vec3;
+use cgmath::{vec3, vec2};
 
 use crate::*;
-use std::{env::args, fs::File, io::BufReader};
+use std::{env::args, fs::File, io::BufReader, collections::HashMap};
 
 pub unsafe fn get_memory_type_index(
     instance: &Instance,
@@ -21,7 +21,7 @@ pub unsafe fn get_memory_type_index(
 }
 
 pub fn handle_texture() -> String {
-    const DEFAULT_TEX: &str = "resources/texture.png";
+    const DEFAULT_TEX: &str = "resources/viking_room.png";
     let args = args().collect::<Vec<String>>();
 
     if args.len() <= 1 {
@@ -38,7 +38,7 @@ pub fn handle_texture() -> String {
 }
 
 pub fn load_model(data: &mut AppData) -> Result<()> {
-    let mut reader = BufReader::new(File::open("ressources/viking_room.obj")?);
+    let mut reader = BufReader::new(File::open("resources/viking_room.obj")?);
     let (models, _) = tobj::load_obj_buf(
         &mut reader,
         &tobj::LoadOptions {
