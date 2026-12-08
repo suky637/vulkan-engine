@@ -42,14 +42,13 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
                 float32: [0.0, 0.0, 0.0, 1.0],
             },
         };
-        
+
         let depth_clear_value = vk::ClearValue {
             depth_stencil: vk::ClearDepthStencilValue {
                 depth: 1.0,
-                stencil: 0, 
-            }
+                stencil: 0,
+            },
         };
-        
 
         let clear_values = &[colour_clear_value, depth_clear_value];
         let info = vk::RenderPassBeginInfo::builder()
@@ -75,7 +74,7 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
             &[data.descriptor_sets[i]],
             &[],
         );
-        device.cmd_draw_indexed(*command_buffer, INDICES.len() as u32, 1, 0, 0, 0);
+        device.cmd_draw_indexed(*command_buffer, data.indices.len() as u32, 1, 0, 0, 0);
         device.cmd_end_render_pass(*command_buffer);
 
         device.end_command_buffer(*command_buffer)?;
