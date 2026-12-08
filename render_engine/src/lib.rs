@@ -92,7 +92,7 @@ const VALIDATION_LAYER: vk::ExtensionName =
 
 const MAX_FRAMES_IN_FLIGHT: usize = 2;
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     pretty_env_logger::init();
 
     let event_loop = EventLoop::new()?;

@@ -1,3 +1,5 @@
+use render_engine;
+
 fn main() {
-    println!("Hello, world!");
+    _ = render_engine::main();
 }
