@@ -36,7 +36,6 @@ impl GameObject {
     fn add_component(&mut self, component: Box<dyn Component>) {
         self.components.push(component);
     }
-    fn get_component()
 }
 
 fn main() {

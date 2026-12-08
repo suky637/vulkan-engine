@@ -1,0 +1,25 @@
+
+enum ComponentType {
+    
+}
+
+
+
+components! {
+    struct Hello {
+        id: 
+        type: ComponentType
+    };
+    struct Meow;
+    struct Dog;
+}
+
+///
+let type_id: u32 = ComponentType::MyComponent();
+static ComponentType: OnceLock<Mutex<HashMap<>>>
+
+#[behaviour]
+struct Comp {
+}
+
+Comp::ID;
