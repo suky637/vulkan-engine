@@ -1,4 +1,9 @@
+mod component;
+mod components;
+mod game_object;
+
 use render_engine;
+<<<<<<< HEAD
 use std::boxed::Box;
 
 trait Component {
@@ -37,15 +42,18 @@ impl GameObject {
         self.components.push(component);
     }
 }
+=======
+>>>>>>> 273581182e98123911f3ac7110ad43533a98b469
 
 fn main() {
-    let mut comp = HelloWorldComponent::new(String::from("Hello from entities !"));
-    let mut game_object = GameObject {
+    let mut game_object = game_object::GameObject {
         ..Default::default()
     };
 
-    game_object.add_component(Box::new(comp));
+    game_object.add_component(Box::new(components::hello_world::HelloWorldComponent::new(
+        String::from("Hello from entities !"),
+    )));
 
     game_object.start();
-    //_ = render_engine::main();
+    _ = render_engine::main();
 }
