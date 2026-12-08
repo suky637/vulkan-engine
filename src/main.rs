@@ -29,6 +29,7 @@ mod utils;
 mod vertex;
 mod vertex_buffer;
 mod image_view;
+mod depth_objects;
 
 use anyhow::{Result, anyhow};
 
@@ -77,6 +78,7 @@ use utils::*;
 use vertex::*;
 use vertex_buffer::*;
 use image_view::*;
+use depth_objects::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
 

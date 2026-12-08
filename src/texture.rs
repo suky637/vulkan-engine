@@ -83,7 +83,7 @@ pub unsafe fn create_texture_image(
     Ok(())
 }
 
-unsafe fn create_image(
+pub unsafe fn create_image(
     instance: &Instance,
     device: &Device,
     data: &AppData,
@@ -130,7 +130,7 @@ unsafe fn create_image(
     Ok((image, image_memory))
 }
 
-unsafe fn transition_image_layout(
+pub unsafe fn transition_image_layout(
     device: &Device,
     data: &AppData,
     image: vk::Image,
@@ -138,7 +138,22 @@ unsafe fn transition_image_layout(
     old_layout: vk::ImageLayout,
     new_layout: vk::ImageLayout,
 ) -> Result<()> {
-    let (src_access_mask, dst_access_mask, src_stage_mask, dst_stage_mask) =
+    let aspect_mask = if new_layout == vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL {
+        match format {
+            vk::Format::D32_SFLOAT_S8_UINT | vk::Format::D24_UNORM_S8_UINT =>
+                vk::ImageAspectFlags::DEPTH | vk::ImageAspectFlags::STENCIL,
+            _ => vk::ImageAspectFlags::DEPTH
+        }
+    } else {
+        vk::ImageAspectFlags::COLOR
+    };
+    
+    let (
+        src_access_mask
+        , dst_access_mask
+        , src_stage_mask
+        , dst_stage_mask
+    ) =
         match (old_layout, new_layout) {
             (vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL) => (
                 vk::AccessFlags::empty(),
@@ -146,19 +161,29 @@ unsafe fn transition_image_layout(
                 vk::PipelineStageFlags::TOP_OF_PIPE,
                 vk::PipelineStageFlags::TRANSFER,
             ),
+            
+            (vk::ImageLayout::UNDEFINED, vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL) => (
+                vk::AccessFlags::empty(),
+                vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_READ | vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE,
+                vk::PipelineStageFlags::TOP_OF_PIPE,
+                vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS,
+            ),
             (vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL) => (
                 vk::AccessFlags::TRANSFER_WRITE,
                 vk::AccessFlags::SHADER_READ,
                 vk::PipelineStageFlags::TRANSFER,
                 vk::PipelineStageFlags::FRAGMENT_SHADER,
             ),
-            _ => return Err(anyhow!("Unsupported image layout transition!")),
+            _ => {
+                eprintln!("{:?}, {:?}", old_layout, new_layout);
+                return Err(anyhow!("Unsupported image layout transition!"))
+            }
         };
 
     let command_buffer = begin_single_time_commands(device, data)?;
 
     let subressource = vk::ImageSubresourceRange::builder()
-        .aspect_mask(vk::ImageAspectFlags::COLOR)
+        .aspect_mask(aspect_mask)
         .base_mip_level(0)
         .level_count(1)
         .base_array_layer(0)

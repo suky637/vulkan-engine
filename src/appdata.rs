@@ -39,6 +39,9 @@ pub struct AppData {
     pub texture_image: vk::Image,
     pub texture_image_memory: vk::DeviceMemory,
     pub texture_image_view: vk::ImageView,
-    pub texture_sampler: vk::Sampler
+    pub texture_sampler: vk::Sampler,
     
+    pub depth_image: vk::Image,
+    pub depth_image_memory: vk::DeviceMemory,
+    pub depth_image_view: vk::ImageView,
 }
