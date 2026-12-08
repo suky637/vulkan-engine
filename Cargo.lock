@@ -513,6 +513,9 @@ dependencies = [
 [[package]]
 name = "game_engine"
 version = "0.1.0"
+dependencies = [
+ "render_engine",
+]
 
 [[package]]
 name = "gethostname"
