@@ -2,7 +2,7 @@ use proc_macro::TokenStream;
 use syn::{self, parse_macro_input, token::Struct, ItemStruct};
 use quote::quote;
 
-const USE_POSITION_ID_GENERATOR: bool = true;
+const USE_POSITION_ID_GENERATOR: bool = false;
 
 #[proc_macro_attribute]
 pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
