@@ -1,5 +1,7 @@
+use cgmath::vec3;
+
 use crate::*;
-use std::env::args;
+use std::{env::args, fs::File, io::BufReader};
 
 pub unsafe fn get_memory_type_index(
     instance: &Instance,
@@ -21,16 +23,61 @@ pub unsafe fn get_memory_type_index(
 pub fn handle_texture() -> String {
     const DEFAULT_TEX: &str = "resources/texture.png";
     let args = args().collect::<Vec<String>>();
-    
+
     if args.len() <= 1 {
         return String::from(DEFAULT_TEX);
     }
-    
+
     let candidate = args[1].clone();
     let p = candidate.split('.').collect::<Vec<&str>>();
-    if p.len() < 2 ||  p[1] != "png" {
+    if p.len() < 2 || p[1] != "png" {
         return String::from(DEFAULT_TEX);
     }
-    
+
     String::from("resources/".to_string() + candidate.as_str())
+}
+
+pub fn load_model(data: &mut AppData) -> Result<()> {
+    let mut reader = BufReader::new(File::open("ressources/viking_room.obj")?);
+    let (models, _) = tobj::load_obj_buf(
+        &mut reader,
+        &tobj::LoadOptions {
+            triangulate: true,
+            ..Default::default()
+        },
+        |_| Ok(Default::default()),
+    )?;
+
+    let mut unique_vertices = HashMap::new();
+
+    for model in models {
+        for index in &model.mesh.indices {
+            let pos_offset = (3 * index) as usize;
+            let tex_coord_offset = (2 * index) as usize;
+
+            let vertex = Vertex {
+                pos: vec3(
+                    model.mesh.positions[pos_offset],
+                    model.mesh.positions[pos_offset + 1],
+                    model.mesh.positions[pos_offset + 2],
+                ),
+                color: vec3(1.0, 1.0, 1.0),
+                tex_coord: vec2(
+                    model.mesh.texcoords[tex_coord_offset],
+                    1.0 - model.mesh.texcoords[tex_coord_offset + 1],
+                ),
+            };
+
+            if let Some(index) = unique_vertices.get(&vertex) {
+                data.indices.push(*index as u32);
+            } else {
+                let index = data.vertices.len();
+                unique_vertices.insert(vertex, index);
+                data.vertices.push(vertex);
+                data.indices.push(index as u32);
+            }
+        }
+    }
+
+    Ok(())
 }

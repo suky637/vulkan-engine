@@ -18,14 +18,18 @@ pub const INDICES: &[u16] = &[0, 1, 2, 2, 3, 0];
 #[repr(C)]
 #[derive(Copy, Clone, Debug)]
 pub struct Vertex {
-    pos: Vec2,
-    color: Vec3,
-    tex_coord: Vec2
+    pub pos: Vec2,
+    pub color: Vec3,
+    pub tex_coord: Vec2,
 }
 
 impl Vertex {
     pub const fn new(pos: Vec2, color: Vec3, tex_coord: Vec2) -> Self {
-        Self { pos, color, tex_coord }
+        Self {
+            pos,
+            color,
+            tex_coord,
+        }
     }
 
     pub fn binding_description() -> vk::VertexInputBindingDescription {
@@ -50,7 +54,7 @@ impl Vertex {
             .format(vk::Format::R32G32B32_SFLOAT)
             .offset(size_of::<Vec2>() as u32)
             .build();
-        
+
         let tex_coord = vk::VertexInputAttributeDescription::builder()
             .binding(0)
             .location(2)

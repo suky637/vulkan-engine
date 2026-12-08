@@ -6,7 +6,7 @@ pub unsafe fn create_index_buffer(
     device: &Device,
     data: &mut AppData,
 ) -> Result<()> {
-    let size = (size_of::<u16>() * INDICES.len()) as u64;
+    let size = (size_of::<u32>() * INDICES.len()) as u64;
 
     let (staging_buffer, staging_buffer_memory) = create_buffer(
         instance,

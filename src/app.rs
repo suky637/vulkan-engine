@@ -38,6 +38,7 @@ impl App {
         create_texture_image(&instance, &device, &mut data)?;
         create_texture_image_view(&device, &mut data)?;
         create_texture_sampler(&device, &mut data)?;
+        load_model(&mut data)?;
         create_vertex_buffer(&instance, &device, &mut data)?;
         create_index_buffer(&instance, &device, &mut data)?;
         create_uniform_buffers(&instance, &device, &mut data)?;
@@ -258,7 +259,7 @@ impl App {
 
         let mut proj = cgmath::perspective(
             Deg(45.0),
-            self.data.swapchain_extent.width as f32 / self.data.swapchain_extent.height as f32 ,
+            self.data.swapchain_extent.width as f32 / self.data.swapchain_extent.height as f32,
             0.1,
             10.0,
         );
