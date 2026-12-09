@@ -4,6 +4,9 @@ mod game_object;
 
 use render_engine;
 use std::boxed::Box;
+use engine_macros::*;
+
+initialize_components!();
 
 trait Component {
     fn start(&mut self);
@@ -53,4 +56,6 @@ fn main() {
 
     game_object.start();
     _ = render_engine::main();
+    
+    let count = COMPONENT_ID_COUNTER.count();
 }

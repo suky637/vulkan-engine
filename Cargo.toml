@@ -1,7 +1,8 @@
 [workspace]
 members = [
     "render_engine",
-    "game_engine"
-, "engine_macros"]
+    "game_engine",
+    "engine_macros"
+]
 
 resolver = "3"
