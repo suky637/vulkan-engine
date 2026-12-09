@@ -1,10 +1,10 @@
-mod component;
-mod components;
-mod game_object;
+//mod component;
+//mod components;
+//mod game_object;
 
+use engine_macros::*;
 use render_engine;
 use std::boxed::Box;
-use engine_macros::*;
 
 initialize_components!();
 
@@ -13,13 +13,18 @@ trait Component {
 }
 
 #[derive(Default)]
+#[component]
 struct HelloWorldComponent {
     message: String,
+    component_id: usize,
 }
 
 impl HelloWorldComponent {
     fn new(message: String) -> HelloWorldComponent {
-        HelloWorldComponent { message }
+        HelloWorldComponent {
+            message,
+            ..Default::default()
+        }
     }
 }
 
@@ -56,6 +61,6 @@ fn main() {
 
     game_object.start();
     _ = render_engine::main();
-    
+
     let count = COMPONENT_ID_COUNTER.count();
 }
