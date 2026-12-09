@@ -12,11 +12,10 @@ trait Component {
     fn start(&mut self);
 }
 
-#[derive(Default)]
 #[component]
+#[derive(Default)]
 struct HelloWorldComponent {
     message: String,
-    component_id: usize,
 }
 
 impl HelloWorldComponent {
@@ -51,16 +50,16 @@ impl GameObject {
 }
 
 fn main() {
-    let mut game_object = game_object::GameObject {
+    let mut game_object = GameObject {
         ..Default::default()
     };
 
-    game_object.add_component(Box::new(components::hello_world::HelloWorldComponent::new(
+    game_object.add_component(Box::new(HelloWorldComponent::new(
         String::from("Hello from entities !"),
     )));
 
     game_object.start();
-    _ = render_engine::main();
+    //_ = render_engine::main();
 
     let count = COMPONENT_ID_COUNTER.count();
 }
