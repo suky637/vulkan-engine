@@ -14,7 +14,7 @@ use crate::components::PrintComponent;
 initialize_components!();
 
 #[component]
-#[derive(Default, Debug)]
+#[derive(Default)]
 struct HelloWorldComponent {
     message: String,
 }
