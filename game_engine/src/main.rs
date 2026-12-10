@@ -54,12 +54,13 @@ fn main() {
         ..Default::default()
     };
 
-    game_object.add_component(Box::new(HelloWorldComponent::new(
-        String::from("Hello from entities !"),
-    )));
+    game_object.add_component(Box::new(HelloWorldComponent::new(String::from(
+        "Hello from entities !",
+    ))));
 
     game_object.start();
     //_ = render_engine::main();
 
     let count = COMPONENT_ID_COUNTER.count();
+    println!("{}", count);
 }
