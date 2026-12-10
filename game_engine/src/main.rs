@@ -18,8 +18,6 @@ fn main() {
 
     game_object.add_component(PrintComponent::create(String::from("Hello World!")).boxed());
 
-    game_object.start();
-
     //_ = render_engine::main();
 
     /*for _ in 0..=3 {
