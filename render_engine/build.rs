@@ -11,11 +11,15 @@ static SHADERS_PATH: LazyLock<PathBuf> = LazyLock::new(|| {
 });
 
 fn main() {
-    if !cfg!(target_os = "linux") {
-        //let _ = Command::new("cd").arg("shaders/").output();
+    //compile_shader("vert").expect("Vertex shader compilation failure");
+    match compile_shader("vert") {
+        Ok(_) => {}
+        Err(e) => eprintln!("Vertex shader compilation failure!: {:?}", e)
     }
-    compile_shader("vert").expect("Vertex shader compilation failure");
-    compile_shader("frag").expect("Fragment shader compilation failure");
+    match compile_shader("frag") {
+        Ok(_) => {}
+        Err(e) => eprintln!("Fragment shader compilation failure!: {:?}", e)
+    }
 }
 
 fn compile_shader(s: &str) -> Result<Output, Error> {
