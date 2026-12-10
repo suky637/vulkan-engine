@@ -5,19 +5,13 @@ mod landeria_engine;
 
 use landeria_engine::*;
 
-use render_engine;
 use engine_helpers::*;
+use render_engine;
 use std::{any::Any, boxed::Box};
 
 use crate::components::PrintComponent;
 
 initialize_components!();
-
-#[component]
-#[derive(Default, Debug)]
-struct HelloWorldComponent {
-    message: String,
-}
 
 #[component]
 struct TestComponent {
