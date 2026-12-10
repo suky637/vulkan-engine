@@ -37,14 +37,14 @@ use thiserror::Error;
 
 use log::*;
 
-use vulkanalia::Version;
-use vulkanalia::loader::{LIBRARY, LibloadingLoader};
-use vulkanalia::prelude::v1_0::*;
-use vulkanalia::vk::{
+pub use vulkanalia::Version;
+pub use vulkanalia::loader::{LIBRARY, LibloadingLoader};
+pub use vulkanalia::prelude::v1_0::*;
+pub use vulkanalia::vk::{
     ExtDebugUtilsExtensionInstanceCommands, KhrSurfaceExtensionInstanceCommands,
     KhrSwapchainExtensionDeviceCommands,
 };
-use vulkanalia::window as vk_window;
+pub use vulkanalia::window as vk_window;
 
 use winit::dpi::LogicalSize;
 use winit::error::EventLoopError;
@@ -56,7 +56,7 @@ use std::collections::HashSet;
 use std::ffi::CStr;
 use std::os::raw::c_void;
 
-use app::*;
+pub use app::*;
 use appdata::*;
 use buffer::*;
 use command_buffers::*;
@@ -78,7 +78,7 @@ use swapchain::*;
 use texture::*;
 use uniform_buffer::*;
 use utils::*;
-use vertex::*;
+pub use vertex::*;
 use vertex_buffer::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
