@@ -18,6 +18,12 @@ struct HelloWorldComponent {
     message: String,
 }
 
+#[component]
+struct TestComponent {
+    my_field: u8,
+    second_field: String
+}
+
 impl HelloWorldComponent {
     fn new(message: String) -> HelloWorldComponent {
         HelloWorldComponent {
@@ -54,9 +60,9 @@ fn main() {
         ..Default::default()
     };
 
-    game_object.add_component(Box::new(HelloWorldComponent::new(
+    game_object.add_component(HelloWorldComponent::create(
         String::from("Hello from entities !"),
-    )));
+    ).boxed());
 
     game_object.start();
     //_ = render_engine::main();

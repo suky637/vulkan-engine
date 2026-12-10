@@ -57,6 +57,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     let name = &input.ident;
     let str_name = name.to_string();
     let vis = &input.vis;
+    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
     
     // adds a __component_id field
     if let Fields::Named(ref mut fields) = input.fields {
@@ -114,21 +115,24 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     let common = quote! {
         #vis #input
         
-        impl #name {
+        impl #impl_generics #name #ty_generics #where_clause {
+            ///Returns the type ID of `Self`.
             #vis fn type_id() -> std::any::TypeId {
                 std::any::TypeId::of::<Self>()
             }
-            
+            ///Returns the component ID.
             #vis fn id(&self) -> usize {
                 self.component_id
             }
-            
+            ///Returns the component ID.
             #vis fn component_id(&self) -> usize {
                 self.id()
             }
+            ///Compares the type of `Self` with that of another `Component`.
             #vis fn same_type_as(ty: std::any::TypeId) -> bool {
                 Self::type_id() == ty
             }
+            ///Places the instance of `Self` into a `Box`.
             #vis fn boxed(self) -> std::boxed::Box<Self> {
                 std::boxed::Box::new(self)
             }
@@ -139,7 +143,8 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
         true => quote! {
             #common
             
-            impl #name {
+            impl #impl_generics #name #ty_generics #where_clause {
+                ///The default constructor for `Self`. Has one parameter per field excluding `component_id`, which is automatically set.
                 #vis fn #constructor_name(#(#field_names: #field_types),*) -> Self {
                     let id = COMPONENT_ID_COUNTER.increment();
                     Self {
@@ -259,13 +264,16 @@ pub fn initialize_components(mode: TokenStream) -> TokenStream {
     
     quote! {
         pub struct ComponentIdCounter(std::sync::atomic::AtomicUsize);
+        ///The global `Component` ID counter.
         pub static COMPONENT_ID_COUNTER: ComponentIdCounter = ComponentIdCounter(std::sync::atomic::AtomicUsize::new(0));
         
         impl ComponentIdCounter {
+            ///Returns the current `COMPONENT_ID_COUNTER` value and then increments it by 1.
             pub fn increment(&self) -> usize {
                 self.0.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             }
             
+            ///Returns the current number of `Component`s.
             pub fn count(&self) -> usize {
                 self.0.load(std::sync::atomic::Ordering::Relaxed)
             }
