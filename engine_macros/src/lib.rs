@@ -1,21 +1,10 @@
 use proc_macro::TokenStream;
-use syn::{self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, parse::Parser, parse_macro_input, token::Struct};
-use quote::{quote, format_ident};
 use darling::{FromMeta, ast::NestedMeta};
-use proc_macro::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
     self, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, parse::Parser, parse_macro_input,
-    token::Struct,
+    token::Struct, DeriveInput
 };
-
-const USE_POSITION_ID_GENERATOR: bool = true;
-
-enum ComponentTypeIdMode {
-    MagicU32,
-    MagicU64,
-    ProjectPosition,
-}
 
 const fn default_generate_constructor() -> bool {
     true
@@ -44,7 +33,6 @@ impl ToTokens for ComponentTypeIdMode {
  */
 
 ///Defines a struct as a `Component`, but does not implement the `Component` trait.
-<<<<<<< HEAD
 ///
 ///Provides a `component_id` field, the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
 ///Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
@@ -64,7 +52,6 @@ impl ToTokens for ComponentTypeIdMode {
 ///
 ///# Use
 ///When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
-=======
 /// Provides a `component_id` field,
 /// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
 /// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
@@ -82,7 +69,6 @@ impl ToTokens for ComponentTypeIdMode {
 ///
 /// # Use
 /// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
->>>>>>> ee959f8045de4228aea573ee1eca56121822cc48
 #[proc_macro_attribute]
 pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemStruct);
@@ -145,12 +131,10 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
 
     let common = quote! {
         #[derive(engine_helpers::TypeComp)]
-        #vis #input
-        
-=======
         #input
+        
+        //#input
 
->>>>>>> ee959f8045de4228aea573ee1eca56121822cc48
         impl #impl_generics #name #ty_generics #where_clause {
             ///Returns the type ID of `Self`.
             #vis const fn type_id() -> std::any::TypeId {
@@ -173,20 +157,6 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
                 std::boxed::Box::new(self)
             }
         }
-        
-        /*
-=======
-
->>>>>>> ee959f8045de4228aea573ee1eca56121822cc48
-        impl #impl_generics TypeCheck for #name #ty_generics #where_clause  {
-            fn as_any(&self) -> &dyn std::any::Any {
-                self
-            }
-            fn matches_type(&self, ty: std::any::TypeId) -> bool {
-                self.as_any().type_id() == ty
-            }
-        }
-         */
     };
 
     match generate_constructor {
@@ -196,17 +166,16 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             impl #impl_generics #name #ty_generics #where_clause {
                 ///The default constructor for `Self`. Has one parameter per field excluding `component_id`, which is automatically set.
                 #vis fn #constructor_name(#(#field_names: #field_types),*) -> Self {
-                    let id = COMPONENT_ID_COUNTER.increment();
+                    let component_id = COMPONENT_ID_COUNTER.increment();
                     Self {
                         #(#field_names_clone,)*
-                        component_id: id,
+                        component_id,
                     }
                 }
             }
         },
         false => quote! {
             #common
-<<<<<<< HEAD
         }
     }.into()
 }
@@ -226,64 +195,7 @@ pub fn type_comp_derive(input: TokenStream) -> TokenStream {
             }
         }
     }.into()
-=======
-        },
-    }
-    .into()
 
-    /*
-    if USE_POSITION_ID_GENERATOR {
-        quote! {
-            #input
-
-            impl #name {
-                #vis const TYPE_ID: &'static str = concat!(
-                    module_path!(),
-                    "::",
-                    #str_name,
-                    "@",
-                    file!(),
-                    ":",
-                    column!(),
-                    ":",
-                    line!()
-                );
-            }
-        }
-    } else {
-        //FNV-1a hash
-        quote! {
-            #input
-            impl #str_name {
-                const HELLO: u64 = 4;
-                #vis const TYPE_ID: u64 = const {
-                    let bytes = concat!(
-                        module_path!(),
-                        "::",
-                        #str_name,
-                        "@",
-                        file!(),
-                        ":",
-                        column!(),
-                        ":",
-                        line!()
-                    ).as_bytes();
-
-                    let mut magic = 0xCBF29CE484222325;
-                    let mut i = 0;
-
-                    while i > bytes.len() {
-                        magic ^= bytes[i] as u64;
-                        magic.wrapping_mul(0x100000001B3)
-                        i += 1;
-                    }
-                    hash
-                };
-            }
-        }
-    }.into()
-     */
->>>>>>> ee959f8045de4228aea573ee1eca56121822cc48
 }
 
 ///Initializes some global data required for working with `Component`s.
