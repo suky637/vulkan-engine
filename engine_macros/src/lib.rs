@@ -1,9 +1,9 @@
-use proc_macro::TokenStream;
 use darling::{FromMeta, ast::NestedMeta};
+use proc_macro::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-    self, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, parse::Parser, parse_macro_input,
-    token::Struct, DeriveInput
+    self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, parse::Parser,
+    parse_macro_input, token::Struct,
 };
 
 #[derive(Debug, FromMeta)]
@@ -39,7 +39,7 @@ impl ToTokens for ComponentTypeIdMode {
 /// # Examples
 /// ```
 /// //Does not generate the default constructor
-/// #[component(generate_constructor = false)] 
+/// #[component(generate_constructor = false)]
 /// struct MyComponent;
 ///
 /// //Renames the default constructor to 'build'
@@ -127,9 +127,9 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     };
 
     let common = quote! {
-        #[derive(engine_helpers::TypeComp)]
+        #[derive(engine_helpers::TypeComp, Debug)]
         #input
-        
+
         impl #impl_generics #name #ty_generics #where_clause {
             /// Returns the `TypeId` of `Self`.
             #vis const fn type_id() -> std::any::TypeId {
@@ -173,23 +173,24 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
         },
         false => quote! {
             #common
-        }
-    }.into()
+        },
+    }
+    .into()
 }
 
 #[proc_macro_derive(TypeComp)]
 pub fn type_comp_derive(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
-    
+
     quote! {
         impl ::engine_helpers::TypeComp for #name {
             fn as_any(&self) -> &dyn std::any::Any {
                 self
             }
         }
-    }.into()
-
+    }
+    .into()
 }
 
 /// Initializes some global data required for working with `Component`s.
