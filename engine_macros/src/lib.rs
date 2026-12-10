@@ -2,7 +2,7 @@ use darling::{FromMeta, ast::NestedMeta};
 use proc_macro::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-    self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, parse::Parser,
+    self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, Stmt, parse::Parser,
     parse_macro_input, token::Struct,
 };
 
@@ -31,10 +31,10 @@ impl ToTokens for ComponentTypeIdMode {
 /// ```text
 /// Defines a struct as a `Component`, but does not implement the `Component` trait.
 ///
-/// Provides a `component_id` field, the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
+/// Provides the `component_id` and `active` fields, the `type_id` and `same_type_as` associated functions and the `boxed`, `is_active` and `id` methods.
 /// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
 ///
-/// Automatically implements the `TypeComp` trait.
+/// Automatically implements the `TypeComp` and `Debug trait.
 /// ```
 /// # Examples
 /// ```
@@ -81,6 +81,16 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
                 .parse2(quote! { component_id: usize })
                 .unwrap(),
         );
+    } else {
+        return syn::Error::new_spanned(
+            input,
+            "#[component] only supports structs with named fields for my sanity",
+        )
+        .to_compile_error()
+        .into();
+    }
+
+    if let Fields::Named(ref mut fields) = input.fields {
         fields.named.push(
             syn::Field::parse_named
                 .parse2(quote! { active: bool })
@@ -99,7 +109,14 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
         Fields::Named(fields) => fields
             .named
             .iter()
-            .filter(|f| f.ident.as_ref().unwrap() != "component_id" && f.ident.as_ref().unwrap() != "active")
+            /*
+            .filter(|f| {
+                !(f.ident.as_ref().unwrap() == "component_id"
+                    || f.ident.as_ref().unwrap() == "active")
+            })
+             */
+            .filter(|f| f.ident.as_ref().unwrap() != "component_id")
+            .filter(|f| f.ident.as_ref().unwrap() != "active")
             .collect(),
         _ => unreachable!(),
     };
@@ -157,6 +174,11 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             /// Places the instance of `Self` into a `Box`.
             #vis fn boxed(self) -> std::boxed::Box<Self> {
                 std::boxed::Box::new(self)
+            }
+
+            /// Returns whether the component is active or not.
+            #vis fn is_active(&self) -> bool {
+                self.active
             }
         }
     };
@@ -270,17 +292,25 @@ pub fn initialize_components(mode: TokenStream) -> TokenStream {
     }.into()
 }
 
-/// Ensures that a custom constructor for a `Component` increments the global component ID counter. Provides a `component_id` variable.
+/// Ensures that a custom constructor for a `Component` increments the global component ID counter. Provides the `component_id` and `active` variables.
 #[proc_macro_attribute]
 pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemFn);
     let name = &input.sig.ident;
     let vis = &input.vis;
 
-    let component_id_tok = quote! { let component_id = COMPONENT_ID_COUNTER.increment(); };
+    let component_id_tok = quote! {
+        let component_id = COMPONENT_ID_COUNTER.increment();
+    };
     let component_id_stmt = syn::parse2(component_id_tok).unwrap();
 
+    let active_tok = quote! {
+        let active = false;
+    };
+    let active_stmt: Stmt = syn::parse2(active_tok).unwrap();
+
     input.block.stmts.insert(0, component_id_stmt);
+    input.block.stmts.insert(0, active_stmt);
 
     quote! {
         #vis  #input
