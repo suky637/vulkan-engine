@@ -16,6 +16,11 @@ mod tests {
 }
 
 pub trait TypeComp {
+    /// Casts `Self` to `dyn Any`.
     fn as_any(&self) -> &dyn std::any::Any;
-    fn matches_type(&self, ty: std::any::TypeId) -> bool;
+    
+    /// Verifies is the `TypeId` of `Self` is equal to `ty`.
+    fn matches_type(&self, ty: std::any::TypeId) -> bool {
+        self.as_any().type_id() == ty
+    }
 }

@@ -6,10 +6,6 @@ use syn::{
     token::Struct, DeriveInput
 };
 
-const fn default_generate_constructor() -> bool {
-    true
-}
-
 #[derive(Debug, FromMeta)]
 struct ComponentMacroArgs {
     #[darling(default)]
@@ -32,40 +28,41 @@ impl ToTokens for ComponentTypeIdMode {
 }
  */
 
-///Defines a struct as a `Component`, but does not implement the `Component` trait.
+/// ```text
+/// Defines a struct as a `Component`, but does not implement the `Component` trait.
 ///
-///Provides a `component_id` field, the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
-///Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
+/// Provides a `component_id` field, the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
+/// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
 ///
-///Automatically implements the `TypeComp` trait.
+/// Automatically implements the `TypeComp` trait.
+/// ```
+/// # Examples
+/// ```
+/// //Does not generate the default constructor
+/// #[component(generate_constructor = false)] 
+/// struct MyComponent;
 ///
-///# Examples
-///```
-///// Does not generate the default constructor
-///#[component(generate_constructor = false)] 
-///struct MyComponent;
+/// //Renames the default constructor to 'build'
+/// #[component(constructor_name = "build"]
+/// struct MySecondComponent;
+/// ```
 ///
-///// Renames the default constructor to 'build'
-///#[component(constructor_name = "build"]
-///struct MySecondComponent;
-///```
-///
-///# Use
-///When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
+/// # Use
+/// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
 /// Provides a `component_id` field,
 /// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
 /// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
 ///
 /// # Examples
-/// ```
-/// // Does not generate the default constructor
+/// ```text
+/// //Does not generate the default constructor
 /// #[component(generate_constructor = false)]
 /// struct MyComponent;
 ///
-/// // Renames the default constructor to 'build'
+/// //Renames the default constructor to 'build'
 /// #[component(constructor_name = "build"]
 /// struct MySecondComponent;
-/// ```
+///  ```
 ///
 /// # Use
 /// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
@@ -133,26 +130,26 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
         #[derive(engine_helpers::TypeComp)]
         #input
         
-        //#input
-
         impl #impl_generics #name #ty_generics #where_clause {
-            ///Returns the type ID of `Self`.
+            /// Returns the `TypeId` of `Self`.
             #vis const fn type_id() -> std::any::TypeId {
                 std::any::TypeId::of::<Self>()
             }
-            ///Returns the component ID.
+            /// Returns the component ID.
             #vis fn id(&self) -> usize {
                 self.component_id
             }
-            ///Returns the component ID.
+            /// Returns the component ID.
             #vis fn component_id(&self) -> usize {
                 self.id()
             }
-            ///Compares the type of `Self` with that of another `Component`.
+            /*
+            /// Compares the type of `Self` with that of another `Component`.
             #vis fn same_type_as(ty: std::any::TypeId) -> bool {
                 Self::type_id() == ty
             }
-            ///Places the instance of `Self` into a `Box`.
+             */
+            /// Places the instance of `Self` into a `Box`.
             #vis fn boxed(self) -> std::boxed::Box<Self> {
                 std::boxed::Box::new(self)
             }
@@ -164,7 +161,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             #common
 
             impl #impl_generics #name #ty_generics #where_clause {
-                ///The default constructor for `Self`. Has one parameter per field excluding `component_id`, which is automatically set.
+                /// The default constructor for `Self`. Has one parameter per field excluding `component_id`, which is automatically set.
                 #vis fn #constructor_name(#(#field_names: #field_types),*) -> Self {
                     let component_id = COMPONENT_ID_COUNTER.increment();
                     Self {
@@ -190,20 +187,17 @@ pub fn type_comp_derive(input: TokenStream) -> TokenStream {
             fn as_any(&self) -> &dyn std::any::Any {
                 self
             }
-            fn matches_type(&self, ty: std::any::TypeId) -> bool {
-                self.as_any().type_id() == ty
-            }
         }
     }.into()
 
 }
 
-///Initializes some global data required for working with `Component`s.
-///Provides the global `COMPONENT_ID_COUNTER` variable that keeps track of the number of components and assigns their IDs.
+/// Initializes some global data required for working with `Component`s.
+/// Provides the global `COMPONENT_ID_COUNTER` variable that keeps track of the number of components and assigns their IDs.
 /// ## Methods
 /// ```
-///pub fn increment(&self) -> usize // Returns the current counter value and then increments it by 1
-///pub fn count(&self) -> usize // Returns the total amount of Components that have been created. This is not necessarily equal to the amount of Components in existence.
+/// pub fn increment(&self) -> usize; // Returns the current counter value and then increments it by 1
+/// pub fn count(&self) -> usize; // Returns the total amount of Components that have been created. This is not necessarily equal to the amount of Components in existence.
 /// ```
 #[proc_macro]
 pub fn initialize_components(mode: TokenStream) -> TokenStream {
@@ -245,17 +239,18 @@ pub fn initialize_components(mode: TokenStream) -> TokenStream {
       */
 
     quote! {
+        /// A struct that counts components and assigns their IDs.
         pub struct ComponentIdCounter(std::sync::atomic::AtomicUsize);
-        ///The global `Component` ID counter.
+        /// The global `Component` ID counter.
         pub static COMPONENT_ID_COUNTER: ComponentIdCounter = ComponentIdCounter(std::sync::atomic::AtomicUsize::new(0));
 
         impl ComponentIdCounter {
-            ///Returns the current `COMPONENT_ID_COUNTER` value and then increments it by 1.
+            /// Returns the current `COMPONENT_ID_COUNTER` value and then increments it by 1.
             pub fn increment(&self) -> usize {
                 self.0.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             }
 
-            ///Returns the current number of `Component`s.
+            /// Returns the current number of `Component`s.
             pub fn count(&self) -> usize {
                 self.0.load(std::sync::atomic::Ordering::Relaxed)
             }
@@ -268,7 +263,7 @@ pub fn initialize_components(mode: TokenStream) -> TokenStream {
     }.into()
 }
 
-///Ensures that a custom constructor for a `Component` increments the global component ID counter. Provides a `component_id` variable.
+/// Ensures that a custom constructor for a `Component` increments the global component ID counter. Provides a `component_id` variable.
 #[proc_macro_attribute]
 pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemFn);
