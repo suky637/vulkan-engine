@@ -49,7 +49,7 @@ impl ToTokens for ComponentTypeIdMode {
 ///
 /// # Use
 /// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
-/// Provides a `component_id` field,
+/// Provides the `component_id` and `active` fields,
 /// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
 /// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
 ///
@@ -81,6 +81,11 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
                 .parse2(quote! { component_id: usize })
                 .unwrap(),
         );
+        fields.named.push(
+            syn::Field::parse_named
+                .parse2(quote! { active: bool })
+                .unwrap(),
+        );
     } else {
         return syn::Error::new_spanned(
             input,
@@ -94,7 +99,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
         Fields::Named(fields) => fields
             .named
             .iter()
-            .filter(|f| f.ident.as_ref().unwrap() != "component_id")
+            .filter(|f| f.ident.as_ref().unwrap() != "component_id" && f.ident.as_ref().unwrap() != "active")
             .collect(),
         _ => unreachable!(),
     };
@@ -167,6 +172,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
                     Self {
                         #(#field_names_clone,)*
                         component_id,
+                        active: false,
                     }
                 }
             }
