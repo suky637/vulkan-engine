@@ -33,9 +33,6 @@ impl App {
                 }
                 WindowEvent::CloseRequested => {
                     elwt.exit();
-                    unsafe {
-                        self.destroy();
-                    }
                 }
                 WindowEvent::Resized(size) => {
                     if size.width == 0 || size.height == 0 {
@@ -51,6 +48,13 @@ impl App {
         });
         Ok(())
     }
+
+    pub fn destroy(&mut self) {
+        unsafe {
+            self.un_destroy();
+        }
+    }
+
     pub unsafe fn create(window: &Window) -> Result<Self> {
         let loader = LibloadingLoader::new(LIBRARY)?;
         let entry = Entry::new(loader).map_err(|b| anyhow!("{}", b))?;
@@ -165,7 +169,7 @@ impl App {
         Ok(())
     }
 
-    pub unsafe fn destroy(&mut self) {
+    pub unsafe fn un_destroy(&mut self) {
         self.device.device_wait_idle().unwrap(); // From Presentation
 
         self.destroy_swapchain();
@@ -347,5 +351,11 @@ impl App {
             .unmap_memory(self.data.uniform_buffers_memory[image_index]);
 
         Ok(())
+    }
+}
+
+impl std::ops::Drop for App {
+    fn drop(&mut self) {
+        self.destroy();
     }
 }
