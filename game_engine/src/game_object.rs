@@ -97,11 +97,18 @@ impl GameObject {
         println!("{:?}", self);
     }
 
+<<<<<<< HEAD
     /// Adds a component and calls `start` on it.
     #[inline]
     pub fn init_component(&mut self, mut component: Box<dyn component::Component>) {
         component.start();
         self.add_component(component);
+=======
+    pub fn add_component(mut self, mut component: Box<dyn component::Component>) -> GameObject {
+        component.start();
+        self.components.push(component);
+        self
+>>>>>>> f03a5521f827216a559e3fe8bc2d1593217347df
     }
     
     /// Adds a component without initializing it.
