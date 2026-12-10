@@ -18,11 +18,17 @@ pub struct App {
 }
 
 impl App {
-    pub fn run(&mut self, events: EventLoop<()>, window: &Window) -> Result<()> {
+    pub fn run(
+        &mut self,
+        events: EventLoop<()>,
+        window: &Window,
+        mut update: impl FnMut(),
+    ) -> Result<()> {
         let _ = events.run(move |event, elwt| match event {
             Event::AboutToWait => window.request_redraw(),
             Event::WindowEvent { event, .. } => match event {
                 WindowEvent::RedrawRequested if !elwt.exiting() && !self.minimized => {
+                    update();
                     unsafe { self.render(&window) }.unwrap()
                 }
                 WindowEvent::CloseRequested => {

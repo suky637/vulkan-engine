@@ -52,9 +52,9 @@ impl GameObject {
         println!("{:?}", self);
     }
 
-    pub fn add_component(&mut self, mut component: Box<dyn component::Component>) {
+    pub fn add_component(mut self, mut component: Box<dyn component::Component>) -> GameObject {
         component.start();
         self.components.push(component);
-        
+        self
     }
 }
