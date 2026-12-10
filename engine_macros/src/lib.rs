@@ -1,5 +1,5 @@
 use proc_macro::TokenStream;
-use syn::{self, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, parse::Parser, parse_macro_input, token::Struct};
+use syn::{self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, parse::Parser, parse_macro_input, token::Struct};
 use quote::{quote, format_ident};
 use darling::{FromMeta, ast::NestedMeta};
 
@@ -37,23 +37,25 @@ impl ToTokens for ComponentTypeIdMode {
  */
 
 ///Defines a struct as a `Component`, but does not implement the `Component` trait.
-/// Provides a `component_id` field,
-/// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
-/// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
-/// 
-/// # Examples
-/// ```
-/// // Does not generate the default constructor
-/// #[component(generate_constructor = false)] 
-/// struct MyComponent;
-/// 
-/// // Renames the default constructor to 'build'
-/// #[component(constructor_name = "build"]
-/// struct MySecondComponent;
-/// ```
-/// 
-/// # Use
-/// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
+///
+///Provides a `component_id` field, the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
+///Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
+///
+///Automatically implements the `TypeComp` trait.
+///
+///# Examples
+///```
+///// Does not generate the default constructor
+///#[component(generate_constructor = false)] 
+///struct MyComponent;
+///
+///// Renames the default constructor to 'build'
+///#[component(constructor_name = "build"]
+///struct MySecondComponent;
+///```
+///
+///# Use
+///When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
 #[proc_macro_attribute]
 pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemStruct);
@@ -116,6 +118,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     };
     
     let common = quote! {
+        #[derive(engine_helpers::TypeComp)]
         #vis #input
         
         impl #impl_generics #name #ty_generics #where_clause {
@@ -141,6 +144,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             }
         }
         
+        /*
         impl #impl_generics TypeCheck for #name #ty_generics #where_clause  {
             fn as_any(&self) -> &dyn std::any::Any {
                 self
@@ -149,6 +153,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
                 self.as_any().type_id() == ty
             }
         }
+         */
     };
     
     match generate_constructor {
@@ -170,60 +175,23 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             #common
         }
     }.into()
+}
+
+#[proc_macro_derive(TypeComp)]
+pub fn type_comp_derive(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    let name = &input.ident;
     
-    /*
-    if USE_POSITION_ID_GENERATOR {
-        quote! {
-            #input
-            
-            impl #name {
-                #vis const TYPE_ID: &'static str = concat!(
-                    module_path!(),
-                    "::",
-                    #str_name,
-                    "@",
-                    file!(),
-                    ":",
-                    column!(),
-                    ":",
-                    line!()
-                );
+    quote! {
+        impl ::engine_helpers::TypeComp for #name {
+            fn as_any(&self) -> &dyn std::any::Any {
+                self
             }
-        }
-    } else {
-        //FNV-1a hash
-        quote! {
-            #input
-            impl #str_name {
-                const HELLO: u64 = 4;
-                #vis const TYPE_ID: u64 = const {
-                    let bytes = concat!(
-                        module_path!(),
-                        "::",
-                        #str_name,
-                        "@",
-                        file!(),
-                        ":",
-                        column!(),
-                        ":",
-                        line!()
-                    ).as_bytes();
-                    
-                    let mut magic = 0xCBF29CE484222325;
-                    let mut i = 0;
-                    
-                    while i > bytes.len() {
-                        magic ^= bytes[i] as u64;
-                        magic.wrapping_mul(0x100000001B3)
-                        i += 1;
-                    }
-                    hash
-                };
+            fn matches_type(&self, ty: std::any::TypeId) -> bool {
+                self.as_any().type_id() == ty
             }
         }
     }.into()
-     */
-    
 }
 
 

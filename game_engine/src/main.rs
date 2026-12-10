@@ -2,20 +2,16 @@
 //mod components;
 //mod game_object;
 
-use engine_macros::*;
 use render_engine;
+use engine_helpers::*;
 use std::{any::Any, boxed::Box};
 
 initialize_components!();
 
-trait Component: std::fmt::Debug + TypeCheck {
+trait Component: std::fmt::Debug + engine_helpers::TypeComp {
     fn start(&mut self);
 }
 
-trait TypeCheck {
-    fn as_any(&self) -> &dyn std::any::Any;
-    fn matches_type(&self, ty: std::any::TypeId) -> bool;
-}
 
 #[component]
 #[derive(Default, Debug)]

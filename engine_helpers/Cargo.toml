@@ -1,0 +1,7 @@
+[package]
+name = "engine_helpers"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+engine_macros = { path = "../engine_macros" }
