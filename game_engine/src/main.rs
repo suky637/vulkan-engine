@@ -13,18 +13,6 @@ use crate::components::PrintComponent;
 
 initialize_components!();
 
-#[component]
-struct TestComponent {
-    my_field: u8,
-    second_field: String,
-}
-
-impl Component for HelloWorldComponent {
-    fn start(&mut self) {
-        println!("{}", self.message);
-    }
-}
-
 fn main() {
     let mut game_object = game_object::GameObject::default();
 
