@@ -47,6 +47,7 @@ use vulkanalia::vk::{
 use vulkanalia::window as vk_window;
 
 use winit::dpi::LogicalSize;
+use winit::error::EventLoopError;
 use winit::event::{Event, WindowEvent};
 use winit::event_loop::EventLoop;
 use winit::window::{Window, WindowBuilder}; // Probably this
@@ -91,6 +92,15 @@ const VALIDATION_LAYER: vk::ExtensionName =
     vk::ExtensionName::from_bytes(b"VK_LAYER_KHRONOS_validation");
 
 const MAX_FRAMES_IN_FLIGHT: usize = 2;
+
+pub fn create_window(title: &str, width: u16, height: u16) -> Result<(EventLoop<()>, Window)> {
+    let event_loop = EventLoop::new()?;
+    let window = WindowBuilder::new()
+        .with_title(title)
+        .with_inner_size(LogicalSize::new(width, height))
+        .build(&event_loop)?;
+    Ok((event_loop, window))
+}
 
 pub fn create_app(window: &Window) -> App {
     let app = unsafe { App::create(window) };

@@ -13,9 +13,38 @@ pub struct App {
     frame: usize,
     pub resized: bool,
     start: Instant,
+    pub minimized: bool,
+    pub opened: bool,
 }
 
 impl App {
+    pub fn run(&mut self, events: EventLoop<()>, window: &Window) -> Result<()> {
+        let _ = events.run(move |event, elwt| match event {
+            Event::AboutToWait => window.request_redraw(),
+            Event::WindowEvent { event, .. } => match event {
+                WindowEvent::RedrawRequested if !elwt.exiting() && !self.minimized => {
+                    unsafe { self.render(&window) }.unwrap()
+                }
+                WindowEvent::CloseRequested => {
+                    elwt.exit();
+                    unsafe {
+                        self.destroy();
+                    }
+                }
+                WindowEvent::Resized(size) => {
+                    if size.width == 0 || size.height == 0 {
+                        self.minimized = true;
+                    } else {
+                        self.minimized = false;
+                        self.resized = true;
+                    }
+                }
+                _ => {}
+            },
+            _ => {}
+        });
+        Ok(())
+    }
     pub unsafe fn create(window: &Window) -> Result<Self> {
         let loader = LibloadingLoader::new(LIBRARY)?;
         let entry = Entry::new(loader).map_err(|b| anyhow!("{}", b))?;
@@ -56,6 +85,8 @@ impl App {
             frame: 0,
             resized: false,
             start: Instant::now(),
+            minimized: false,
+            opened: true,
         })
     }
 
@@ -208,7 +239,8 @@ impl App {
     }
 
     unsafe fn destroy_swapchain(&mut self) {
-        self.device.destroy_image_view(self.data.depth_image_view, None);
+        self.device
+            .destroy_image_view(self.data.depth_image_view, None);
         self.device.free_memory(self.data.depth_image_memory, None);
         self.device.destroy_image(self.data.depth_image, None);
         self.device
@@ -264,20 +296,33 @@ impl App {
             vec3(0.0, 0.0, 1.0),
             //vec3(time, 1.0, 1.0),
         );
-        
+
         let correction = Mat4::new(
-            1.0,  0.0,       0.0, 0.0,
-            0.0, -1.0,       0.0, 0.0,
-            0.0,  0.0, 1.0 / 2.0, 0.0,
-            0.0,  0.0, 1.0 / 2.0, 1.0
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0 / 2.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0 / 2.0,
+            1.0,
         );
 
-        let proj = correction * cgmath::perspective(
-            Deg(45.0),
-            self.data.swapchain_extent.width as f32 / self.data.swapchain_extent.height as f32,
-            0.1,
-            10.0,
-        );
+        let proj = correction
+            * cgmath::perspective(
+                Deg(45.0),
+                self.data.swapchain_extent.width as f32 / self.data.swapchain_extent.height as f32,
+                0.1,
+                10.0,
+            );
 
         //proj[1][1] *= -1.0;
 
