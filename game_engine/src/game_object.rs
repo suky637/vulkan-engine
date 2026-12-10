@@ -55,5 +55,6 @@ impl GameObject {
     pub fn add_component(&mut self, mut component: Box<dyn component::Component>) {
         component.start();
         self.components.push(component);
+        
     }
 }
