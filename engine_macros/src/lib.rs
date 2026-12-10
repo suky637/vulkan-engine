@@ -36,10 +36,12 @@ impl ToTokens for ComponentTypeIdMode {
 }
  */
 
-///Defines a struct as a `Component`, but does not implement the `Component` trait. \
+///Defines a struct as a `Component`, but does not implement the `Component` trait.
 /// Provides a `component_id` field,
-/// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods. \ 
+/// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
 /// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
+/// 
+/// # Examples
 /// ```
 /// // Does not generate the default constructor
 /// #[component(generate_constructor = false)] 
@@ -50,6 +52,7 @@ impl ToTokens for ComponentTypeIdMode {
 /// struct MySecondComponent;
 /// ```
 /// 
+/// # Use
 /// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
 #[proc_macro_attribute]
 pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
@@ -117,7 +120,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
         
         impl #impl_generics #name #ty_generics #where_clause {
             ///Returns the type ID of `Self`.
-            #vis fn type_id() -> std::any::TypeId {
+            #vis const fn type_id() -> std::any::TypeId {
                 std::any::TypeId::of::<Self>()
             }
             ///Returns the component ID.
@@ -135,6 +138,15 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             ///Places the instance of `Self` into a `Box`.
             #vis fn boxed(self) -> std::boxed::Box<Self> {
                 std::boxed::Box::new(self)
+            }
+        }
+        
+        impl #impl_generics TypeCheck for #name #ty_generics #where_clause  {
+            fn as_any(&self) -> &dyn std::any::Any {
+                self
+            }
+            fn matches_type(&self, ty: std::any::TypeId) -> bool {
+                self.as_any().type_id() == ty
             }
         }
     };
@@ -216,8 +228,8 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
 
 
 
-///Initializes some global data required for working with `Component`s. \ 
-///Provides the global `COMPONENT_ID_COUNTER` variable that keeps track of the number of components and assigns their IDs. \
+///Initializes some global data required for working with `Component`s. 
+///Provides the global `COMPONENT_ID_COUNTER` variable that keeps track of the number of components and assigns their IDs.
 /// ## Methods
 /// ```
 ///pub fn increment(&self) -> usize // Returns the current counter value and then increments it by 1
@@ -286,7 +298,7 @@ pub fn initialize_components(mode: TokenStream) -> TokenStream {
     }.into()
 }
 
-///Ensures a custom constructor for a `Component` increments the global component ID counter. Provides a `component_id` variable.
+///Ensures that a custom constructor for a `Component` increments the global component ID counter. Provides a `component_id` variable.
 #[proc_macro_attribute]
 pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemFn);
