@@ -11,9 +11,11 @@ mod appdata;
 mod buffer;
 mod command_buffers;
 mod debug;
+mod depth_objects;
 mod descriptor_pool;
 mod descriptor_sets;
 mod framebuffers;
+mod image_view;
 mod index_buffer;
 mod instance;
 mod logical_device;
@@ -28,8 +30,6 @@ mod uniform_buffer;
 mod utils;
 mod vertex;
 mod vertex_buffer;
-mod image_view;
-mod depth_objects;
 
 use anyhow::{Result, anyhow};
 
@@ -60,9 +60,11 @@ use appdata::*;
 use buffer::*;
 use command_buffers::*;
 use debug::*;
+use depth_objects::*;
 use descriptor_pool::*;
 use descriptor_sets::*;
 use framebuffers::*;
+use image_view::*;
 use index_buffer::*;
 use instance::create_instance;
 use logical_device::*;
@@ -77,8 +79,6 @@ use uniform_buffer::*;
 use utils::*;
 use vertex::*;
 use vertex_buffer::*;
-use image_view::*;
-use depth_objects::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
 
@@ -91,6 +91,11 @@ const VALIDATION_LAYER: vk::ExtensionName =
     vk::ExtensionName::from_bytes(b"VK_LAYER_KHRONOS_validation");
 
 const MAX_FRAMES_IN_FLIGHT: usize = 2;
+
+pub fn create_app(window: &Window) -> App {
+    let app = unsafe { App::create(window) };
+    app.unwrap()
+}
 
 pub fn main() -> Result<()> {
     pretty_env_logger::init();
