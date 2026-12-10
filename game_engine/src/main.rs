@@ -14,8 +14,8 @@ initialize_components!();
 fn main() {
     let mut scene = Scene::create(vec![
         game_object::GameObject::default()
-            .add_component(PrintComponent::create(String::from("Hello, world!")).boxed())
-            .add_component(MeshRendererComponent::create().boxed()),
+            .init_component(PrintComponent::create(String::from("Hello, world!")).boxed())
+            .init_component(MeshRendererComponent::create().boxed()),
     ]);
 
     let (event, window) = create_window("Hello, World", 1280, 720).unwrap();
