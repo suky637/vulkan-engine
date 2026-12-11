@@ -5,7 +5,7 @@ mod landeria_engine;
 mod scene;
 
 use landeria_engine::*;
-use render_engine::{self, create_app, create_window};
+use render_engine::{self, KEYBOARD_EVENTS, create_app, create_window};
 
 use crate::{components::*, scene::Scene};
 
