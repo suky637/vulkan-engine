@@ -1,10 +1,14 @@
 use crate::*;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct DrawCall {
     pub vertex_buffer: vk::Buffer,
     pub index_buffer: vk::Buffer,
     pub size: u32,
+    pub mip_levels: u32,
+    pub texture_image_view: vk::ImageView,
+    pub texture_sampler: vk::Sampler,
+    pub descriptor_sets: Vec<vk::DescriptorSet>,
 }
 
 #[derive(Clone, Debug, Default)]

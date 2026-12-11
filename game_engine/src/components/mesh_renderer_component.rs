@@ -1,3 +1,5 @@
+use std::default;
+
 use crate::landeria_engine::*;
 use render_engine::*;
 
@@ -28,11 +30,19 @@ impl MeshRendererComponent {
         let (vertex_buffer, vertex_buffer_memory) = create_vertex_buffer(app, &vertices).unwrap();
         let (index_buffer, index_buffer_memory) = create_index_buffer(app, &indices).unwrap();
 
-        app.data.static_drawcalls.push(DrawCall {
+        let mut draw_call = DrawCall {
             vertex_buffer,
             index_buffer,
             size: indices.len() as u32,
-        });
+            mip_levels: 0,
+            texture_image_view: texture_image_view,
+            texture_sampler: texture_sampler,
+            ..Default::default()
+        };
+
+        unsafe { create_descriptor_set(&mut draw_call, app).unwrap() };
+
+        app.data.static_drawcalls.push(draw_call);
 
         MeshRendererComponent {
             vertices,

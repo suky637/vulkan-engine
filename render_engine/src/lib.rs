@@ -63,7 +63,7 @@ use command_buffers::*;
 use debug::*;
 use depth_objects::*;
 use descriptor_pool::*;
-use descriptor_sets::*;
+pub use descriptor_sets::*;
 use framebuffers::*;
 pub use image_view::*;
 pub use index_buffer::*;
