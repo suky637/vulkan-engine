@@ -1,11 +1,11 @@
 use crate::landeria_engine::*;
 use render_engine::*;
 
-#[component/*(generate_constructor = false)*/]
+#[component(generate_constructor = false)]
 pub struct MeshRendererComponent {
     pub vertices: Vec<Vertex>,
     pub indices: Vec<u32>,
-    // BUFFERS
+    /*// BUFFERS
     pub vertex_buffer: vk::Buffer,
     pub vertex_buffer_memory: vk::DeviceMemory,
     pub index_buffer: vk::Buffer,
@@ -25,15 +25,27 @@ pub struct MeshRendererComponent {
 
     pub depth_image: vk::Image,
     pub depth_image_memory: vk::DeviceMemory,
-    pub depth_image_view: vk::ImageView,
+    pub depth_image_view: vk::ImageView,*/
 }
 
 impl MeshRendererComponent {
-    pub fn build(obj_path: &str, image_path: &str, app: &App) {}
+    #[component_constructor]
+    pub fn create(obj_path: &str, image_path: &str, app: &App) -> MeshRendererComponent {
+        let (vertices, indices) = load_model(obj_path).unwrap();
+
+        MeshRendererComponent {
+            vertices: vertices,
+            indices: indices,
+            component_id,
+            active,
+        }
+    }
 }
 
 impl Component for MeshRendererComponent {
-    fn start(&mut self) {}
+    fn start(&mut self) {
+        //println!("{:?}", self.vertices);
+    }
 
     fn update(&mut self) {}
 

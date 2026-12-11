@@ -77,7 +77,7 @@ use render_pass::*;
 use swapchain::*;
 use texture::*;
 use uniform_buffer::*;
-use utils::*;
+pub use utils::*;
 pub use vertex::*;
 use vertex_buffer::*;
 

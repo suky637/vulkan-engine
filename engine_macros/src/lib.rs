@@ -313,7 +313,7 @@ pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStrea
     input.block.stmts.insert(0, active_stmt);
 
     quote! {
-        #vis  #input
+        #input
     }
     .into()
 }

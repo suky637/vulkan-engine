@@ -12,13 +12,17 @@ use crate::{components::*, scene::Scene};
 initialize_components!();
 
 fn main() {
-    let mut scene =
-        Scene::create(vec![game_object::GameObject::default().init_component(
-            PrintComponent::create(String::from("Hello, world!")).boxed(),
-        )]);
-
     let (event, window) = create_window("Hello, World", 1280, 720).unwrap();
     let mut app = create_app(&window);
+
+    let mut scene = Scene::create(vec![
+        game_object::GameObject::default()
+            .init_component(PrintComponent::create(String::from("Hello, world!")).boxed())
+            .init_component(
+                MeshRendererComponent::create("resources/viking_room.obj", "image_path", &app)
+                    .boxed(),
+            ),
+    ]);
 
     app.run(event, &window, || {
         scene.update();

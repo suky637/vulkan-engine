@@ -1,7 +1,7 @@
-use cgmath::{vec3, vec2};
+use cgmath::{vec2, vec3};
 
 use crate::*;
-use std::{env::args, fs::File, io::BufReader, collections::HashMap};
+use std::{collections::HashMap, env::args, fs::File, io::BufReader, iter::empty};
 
 pub unsafe fn get_memory_type_index(
     instance: &Instance,
@@ -37,7 +37,10 @@ pub fn handle_texture() -> String {
     String::from("resources/".to_string() + candidate.as_str())
 }
 
-pub fn load_model(data: &mut AppData) -> Result<()> {
+pub fn load_model(path: &str) -> Result<(Vec<Vertex>, Vec<u32>)> {
+    let mut vertices = Vec::<Vertex>::new();
+    let mut indices = Vec::<u32>::new();
+
     let mut reader = BufReader::new(File::open("resources/viking_room.obj")?);
     let (models, _) = tobj::load_obj_buf(
         &mut reader,
@@ -69,15 +72,24 @@ pub fn load_model(data: &mut AppData) -> Result<()> {
             };
 
             if let Some(index) = unique_vertices.get(&vertex) {
-                data.indices.push(*index as u32);
+                indices.push(*index as u32);
             } else {
-                let index = data.vertices.len();
+                let index = vertices.len();
                 unique_vertices.insert(vertex, index);
-                data.vertices.push(vertex);
-                data.indices.push(index as u32);
+                vertices.push(vertex);
+                indices.push(index as u32);
             }
         }
     }
+
+    Ok((vertices, indices))
+}
+
+pub fn dep_load_model(data: &mut AppData) -> Result<()> {
+    let (vertices, indices) = load_model("resources/viking_room.obj")?;
+
+    data.vertices = vertices;
+    data.indices = indices;
 
     Ok(())
 }
