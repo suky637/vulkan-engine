@@ -13,7 +13,7 @@ initialize_components!();
 
 fn main() {
     let mut scene =
-        Scene::create(vec![game_object::GameObject::default().add_component(
+        Scene::create(vec![game_object::GameObject::default().init_component(
             PrintComponent::create(String::from("Hello, world!")).boxed(),
         )]);
 
