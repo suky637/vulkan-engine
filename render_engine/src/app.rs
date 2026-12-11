@@ -83,8 +83,8 @@ impl App {
 
         // ONLY THOSE ARE REQUIRED TO RENDER A MODEL !!!
         dep_create_texture_image(&instance, &device, &mut data)?;
-        create_texture_image_view(&device, &mut data)?;
-        create_texture_sampler(&device, &mut data)?;
+        dep_create_texture_image_view(&device, &mut data)?;
+        dep_create_texture_sampler(&device, &mut data)?;
         dep_load_model(&mut data)?;
         dep_create_vertex_buffer(&instance, &device, &mut data)?;
         dep_create_index_buffer(&instance, &device, &mut data)?;

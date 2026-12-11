@@ -274,7 +274,16 @@ unsafe fn copy_buffer_to_image(
     Ok(())
 }
 
-pub unsafe fn create_texture_sampler(device: &Device, data: &mut AppData) -> Result<()> {
+pub fn create_texture_sampler(app: &App) -> Result<vk::Sampler> {
+    Ok(unsafe { unsafe_create_texture_sampler(&app.device)? })
+}
+
+pub fn dep_create_texture_sampler(device: &Device, data: &mut AppData) -> Result<()> {
+    data.texture_sampler = unsafe { unsafe_create_texture_sampler(device)? };
+    Ok(())
+}
+
+unsafe fn unsafe_create_texture_sampler(device: &Device) -> Result<vk::Sampler> {
     let info = vk::SamplerCreateInfo::builder()
         .mag_filter(vk::Filter::LINEAR) // TRY CHANGE
         .min_filter(vk::Filter::LINEAR)
@@ -292,7 +301,5 @@ pub unsafe fn create_texture_sampler(device: &Device, data: &mut AppData) -> Res
         .min_lod(0.0)
         .max_lod(0.0);
 
-    data.texture_sampler = device.create_sampler(&info, None)?;
-
-    Ok(())
+    Ok(device.create_sampler(&info, None)?)
 }
