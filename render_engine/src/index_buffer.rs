@@ -1,9 +1,13 @@
 use crate::*;
 use std::ptr::copy_nonoverlapping as memcpy;
 
-pub fn create_index_buffer(app: &mut App) -> Result<(vk::Buffer, vk::DeviceMemory)> {
-    let (index_buffer, index_buffer_memory) =
-        unsafe { unsafe_create_index_buffer(&app.instance, &app.device, &mut app.data)? };
+pub fn create_index_buffer(
+    app: &mut App,
+    indices: &Vec<u32>,
+) -> Result<(vk::Buffer, vk::DeviceMemory)> {
+    let (index_buffer, index_buffer_memory) = unsafe {
+        unsafe_create_index_buffer(&app.instance, &app.device, &mut app.data, indices, false)?
+    };
     Ok((index_buffer, index_buffer_memory))
 }
 
@@ -13,7 +17,7 @@ pub fn dep_create_index_buffer(
     data: &mut AppData,
 ) -> Result<()> {
     let (index_buffer, index_buffer_memory) =
-        unsafe { unsafe_create_index_buffer(instance, device, data)? };
+        unsafe { unsafe_create_index_buffer(instance, device, data, &Vec::new(), true)? };
 
     data.index_buffer = index_buffer;
     data.index_buffer_memory = index_buffer_memory;
@@ -25,8 +29,11 @@ unsafe fn unsafe_create_index_buffer(
     instance: &Instance,
     device: &Device,
     data: &mut AppData,
+    indices: &Vec<u32>,
+    depricated: bool,
 ) -> Result<(vk::Buffer, vk::DeviceMemory)> {
-    let size = (size_of::<u32>() * data.indices.len()) as u64;
+    let ids = if depricated { &data.indices } else { indices };
+    let size = (size_of::<u32>() * ids.len()) as u64;
 
     let (staging_buffer, staging_buffer_memory) = create_buffer(
         instance,
@@ -39,7 +46,7 @@ unsafe fn unsafe_create_index_buffer(
 
     let memory = device.map_memory(staging_buffer_memory, 0, size, vk::MemoryMapFlags::empty())?;
 
-    memcpy(data.indices.as_ptr(), memory.cast(), data.indices.len());
+    memcpy(ids.as_ptr(), memory.cast(), ids.len());
 
     device.unmap_memory(staging_buffer_memory);
 

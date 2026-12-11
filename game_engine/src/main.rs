@@ -19,8 +19,12 @@ fn main() {
         game_object::GameObject::default()
             .init_component(PrintComponent::create(String::from("Hello, world!")).boxed())
             .init_component(
-                MeshRendererComponent::create("resources/viking_room.obj", "image_path", &app)
-                    .boxed(),
+                MeshRendererComponent::create(
+                    "resources/viking_room.obj",
+                    "resources/viking_room.png",
+                    &mut app,
+                )
+                .boxed(),
             ),
     ]);
 

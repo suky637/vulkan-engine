@@ -65,8 +65,8 @@ use depth_objects::*;
 use descriptor_pool::*;
 use descriptor_sets::*;
 use framebuffers::*;
-use image_view::*;
-use index_buffer::*;
+pub use image_view::*;
+pub use index_buffer::*;
 use instance::create_instance;
 use logical_device::*;
 use physical_device::*;
@@ -75,11 +75,11 @@ use presentation::*;
 use queue_family_indices::*;
 use render_pass::*;
 use swapchain::*;
-use texture::*;
+pub use texture::*;
 use uniform_buffer::*;
 pub use utils::*;
 pub use vertex::*;
-use vertex_buffer::*;
+pub use vertex_buffer::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
 

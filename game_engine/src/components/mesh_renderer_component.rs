@@ -5,37 +5,41 @@ use render_engine::*;
 pub struct MeshRendererComponent {
     pub vertices: Vec<Vertex>,
     pub indices: Vec<u32>,
-    /*// BUFFERS
     pub vertex_buffer: vk::Buffer,
     pub vertex_buffer_memory: vk::DeviceMemory,
     pub index_buffer: vk::Buffer,
     pub index_buffer_memory: vk::DeviceMemory,
-    / ---
-    pub descriptor_set_layout: vk::DescriptorSetLayout,
-    pub uniform_buffers: Vec<vk::Buffer>,
-    pub uniform_buffers_memory: Vec<vk::DeviceMemory>,
-    pub descriptor_pool: vk::DescriptorPool,
-    pub descriptor_sets: Vec<vk::DescriptorSet>,
 
     pub mip_levels: u32,
     pub texture_image: vk::Image,
     pub texture_image_memory: vk::DeviceMemory,
     pub texture_image_view: vk::ImageView,
     pub texture_sampler: vk::Sampler,
-
-    pub depth_image: vk::Image,
-    pub depth_image_memory: vk::DeviceMemory,
-    pub depth_image_view: vk::ImageView,*/
 }
 
 impl MeshRendererComponent {
     #[component_constructor]
-    pub fn create(obj_path: &str, image_path: &str, app: &App) -> MeshRendererComponent {
+    pub fn create(obj_path: &str, image_path: &str, app: &mut App) -> MeshRendererComponent {
+        let (texture_image, texture_image_memory) = create_texture_image(app, image_path).unwrap();
+        let texture_image_view = create_texture_image_view(app, texture_image).unwrap();
+        let texture_sampler = create_texture_sampler(app).unwrap();
+
         let (vertices, indices) = load_model(obj_path).unwrap();
+        let (vertex_buffer, vertex_buffer_memory) = create_vertex_buffer(app, &vertices).unwrap();
+        let (index_buffer, index_buffer_memory) = create_index_buffer(app, &indices).unwrap();
 
         MeshRendererComponent {
-            vertices: vertices,
-            indices: indices,
+            vertices,
+            indices,
+            vertex_buffer,
+            vertex_buffer_memory,
+            index_buffer,
+            index_buffer_memory,
+            mip_levels: 0,
+            texture_image,
+            texture_image_memory,
+            texture_image_view,
+            texture_sampler,
             component_id,
             active,
         }
