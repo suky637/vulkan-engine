@@ -39,7 +39,7 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
 
         let colour_clear_value = vk::ClearValue {
             color: vk::ClearColorValue {
-                float32: [0.0, 0.0, 0.0, 1.0],
+                float32: [0.001, 0.0, 0.014, 1.0],
             },
         };
 
@@ -63,7 +63,8 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
             vk::PipelineBindPoint::GRAPHICS,
             data.pipeline,
         );
-        device.cmd_bind_vertex_buffers(*command_buffer, 0, &[data.vertex_buffer], &[0]);
+        //
+        /*device.cmd_bind_vertex_buffers(*command_buffer, 0, &[data.vertex_buffer], &[0]);
         device.cmd_bind_index_buffer(*command_buffer, data.index_buffer, 0, vk::IndexType::UINT32);
 
         device.cmd_bind_descriptor_sets(
@@ -74,9 +75,27 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
             &[data.descriptor_sets[i]],
             &[],
         );
-        device.cmd_draw_indexed(*command_buffer, data.indices.len() as u32, 1, 0, 0, 0);
-        device.cmd_end_render_pass(*command_buffer);
+        device.cmd_draw_indexed(*command_buffer, data.indices.len() as u32, 1, 0, 0, 0);*/
 
+        data.static_drawcalls.iter().for_each(|d| {
+            device.cmd_bind_vertex_buffers(*command_buffer, 0, &[d.vertex_buffer], &[0]);
+            device.cmd_bind_index_buffer(*command_buffer, d.index_buffer, 0, vk::IndexType::UINT32);
+
+            device.cmd_bind_descriptor_sets(
+                *command_buffer,
+                vk::PipelineBindPoint::GRAPHICS,
+                data.pipeline_layout,
+                0,
+                &[d.descriptor_sets[i]],
+                &[],
+            );
+
+            device.cmd_draw_indexed(*command_buffer, d.size, 1, 0, 0, 0);
+            
+        });
+
+        
+        device.cmd_end_render_pass(*command_buffer);
         device.end_command_buffer(*command_buffer)?;
     }
 

@@ -1,15 +1,25 @@
 use cgmath::{Deg, point3, vec3};
+use winit::dpi::PhysicalPosition;
+use winit::event::KeyEvent;
+use winit::event::MouseButton;
 
 use crate::*;
+use std::collections::VecDeque;
 use std::ptr::copy_nonoverlapping as memcpy;
+use std::sync::Mutex;
+use std::sync::OnceLock;
 use std::time::Instant;
+
+pub static KEYBOARD_EVENTS: Mutex<VecDeque<KeyEvent>> = Mutex::new(VecDeque::new());
+pub static MOUSE_BUTTONS: Mutex<VecDeque<MouseButton>> = Mutex::new(VecDeque::new());
+pub static MOUSE_POSITIONS: Mutex<VecDeque<PhysicalPosition<f64>>> = Mutex::new(VecDeque::new());
 
 #[derive(Clone, Debug)]
 pub struct App {
     entry: Entry,
-    instance: Instance,
-    data: AppData,
-    device: Device,
+    pub instance: Instance,
+    pub data: AppData,
+    pub device: Device,
     frame: usize,
     pub resized: bool,
     start: Instant,
@@ -29,7 +39,7 @@ impl App {
             Event::WindowEvent { event, .. } => match event {
                 WindowEvent::RedrawRequested if !elwt.exiting() && !self.minimized => {
                     update();
-                    unsafe { self.render(&window) }.unwrap()
+                    unsafe { self.render(&window) }.unwrap();
                 }
                 WindowEvent::CloseRequested => {
                     elwt.exit();
@@ -41,6 +51,35 @@ impl App {
                         self.minimized = false;
                         self.resized = true;
                     }
+                }
+                WindowEvent::KeyboardInput {
+                    device_id,
+                    event,
+                    is_synthetic,
+                } => {
+                    if KEYBOARD_EVENTS.lock().unwrap().len() >= 64 {
+                        KEYBOARD_EVENTS.lock().unwrap().pop_back();
+                    }
+                    KEYBOARD_EVENTS.lock().unwrap().push_front(event);
+                }
+                WindowEvent::MouseInput {
+                    device_id,
+                    state,
+                    button,
+                } => {
+                    if MOUSE_BUTTONS.lock().unwrap().len() >= 16 {
+                        MOUSE_BUTTONS.lock().unwrap().pop_back();
+                    }
+                    MOUSE_BUTTONS.lock().unwrap().push_front(button);
+                }
+                WindowEvent::CursorMoved {
+                    device_id,
+                    position,
+                } => {
+                    if MOUSE_POSITIONS.lock().unwrap().len() >= 256 {
+                        MOUSE_POSITIONS.lock().unwrap().pop_back();
+                    }
+                    MOUSE_POSITIONS.lock().unwrap().push_front(position);
                 }
                 _ => {}
             },
@@ -75,17 +114,19 @@ impl App {
         create_command_pool(&instance, &device, &mut data)?;
         create_depth_objects(&instance, &device, &mut data)?;
         create_framebuffers(&device, &mut data)?;
-        create_texture_image(&instance, &device, &mut data)?;
-        create_texture_image_view(&device, &mut data)?;
-        create_texture_sampler(&device, &mut data)?;
-        load_model(&mut data)?;
-        create_vertex_buffer(&instance, &device, &mut data)?;
-        create_index_buffer(&instance, &device, &mut data)?;
         create_uniform_buffers(&instance, &device, &mut data)?;
-        create_descriptor_pool(&device, &mut data)?;
-        create_descriptor_sets(&device, &mut data)?;
+        create_descriptor_pool(&device, &mut data, 1)?;
+        //create_descriptor_sets(&device, &mut data)?;
         create_command_buffers(&device, &mut data)?;
         create_sync_objects(&device, &mut data)?;
+
+        // ONLY THOSE ARE REQUIRED TO RENDER A MODEL !!!
+        /*dep_create_texture_image(&instance, &device, &mut data)?;
+        dep_create_texture_image_view(&device, &mut data)?;
+        dep_create_texture_sampler(&device, &mut data)?;
+        dep_load_model(&mut data)?;
+        dep_create_vertex_buffer(&instance, &device, &mut data)?;
+        dep_create_index_buffer(&instance, &device, &mut data)?;*/
 
         Ok(Self {
             entry,
@@ -161,6 +202,7 @@ impl App {
             self.resized = false;
             self.recreate_swapchain(window)?;
         } else if let Err(e) = result {
+
             return Err(anyhow!(e));
         }
 
@@ -237,8 +279,25 @@ impl App {
         create_depth_objects(&self.instance, &self.device, &mut self.data)?;
         create_framebuffers(&self.device, &mut self.data)?;
         create_uniform_buffers(&self.instance, &self.device, &mut self.data)?;
-        create_descriptor_pool(&self.device, &mut self.data)?;
+        
+        let count = self.data.static_drawcalls.len() + self.data.dynamic_drawcalls.len();
+        create_descriptor_pool(&self.device, &mut self.data, count)?;
         create_descriptor_sets(&self.device, &mut self.data)?;
+        for i in 0..self.data.static_drawcalls.len() {
+            let mut draw_call = std::mem::take(&mut self.data.static_drawcalls[i]);
+            create_descriptor_set(&mut draw_call, self)?;
+            self.data.static_drawcalls[i] = draw_call;
+        }
+        /*
+        let count = self.data.static_drawcalls.len() + self.data.dynamic_drawcalls.len();
+        create_descriptor_pool(&self.device, &mut self.data, count)?;
+        let mut draw_calls = std::mem::take(&mut self.data.static_drawcalls);
+        for draw_call in &mut draw_calls {
+            create_descriptor_set(draw_call, self)?;
+        }
+         */
+        
+        //create_descriptor_sets(&self.device, &mut self.data)?;
         create_command_buffers(&self.device, &mut self.data)?;
         /*
         self.data

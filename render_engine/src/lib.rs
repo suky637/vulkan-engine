@@ -37,14 +37,14 @@ use thiserror::Error;
 
 use log::*;
 
-use vulkanalia::Version;
-use vulkanalia::loader::{LIBRARY, LibloadingLoader};
-use vulkanalia::prelude::v1_0::*;
-use vulkanalia::vk::{
+pub use vulkanalia::Version;
+pub use vulkanalia::loader::{LIBRARY, LibloadingLoader};
+pub use vulkanalia::prelude::v1_0::*;
+pub use vulkanalia::vk::{
     ExtDebugUtilsExtensionInstanceCommands, KhrSurfaceExtensionInstanceCommands,
     KhrSwapchainExtensionDeviceCommands,
 };
-use vulkanalia::window as vk_window;
+pub use vulkanalia::window as vk_window;
 
 use winit::dpi::LogicalSize;
 use winit::error::EventLoopError;
@@ -56,17 +56,17 @@ use std::collections::HashSet;
 use std::ffi::CStr;
 use std::os::raw::c_void;
 
-use app::*;
-use appdata::*;
+pub use app::*;
+pub use appdata::*;
 use buffer::*;
 use command_buffers::*;
 use debug::*;
 use depth_objects::*;
 use descriptor_pool::*;
-use descriptor_sets::*;
+pub use descriptor_sets::*;
 use framebuffers::*;
-use image_view::*;
-use index_buffer::*;
+pub use image_view::*;
+pub use index_buffer::*;
 use instance::create_instance;
 use logical_device::*;
 use physical_device::*;
@@ -75,11 +75,11 @@ use presentation::*;
 use queue_family_indices::*;
 use render_pass::*;
 use swapchain::*;
-use texture::*;
+pub use texture::*;
 use uniform_buffer::*;
-use utils::*;
-use vertex::*;
-use vertex_buffer::*;
+pub use utils::*;
+pub use vertex::*;
+pub use vertex_buffer::*;
 
 const DEVICE_EXTENSIONS: &[vk::ExtensionName] = &[vk::KHR_SWAPCHAIN_EXTENSION.name];
 

@@ -1,5 +1,16 @@
 use crate::*;
 
+#[derive(Debug, Clone, Default)]
+pub struct DrawCall {
+    pub vertex_buffer: vk::Buffer,
+    pub index_buffer: vk::Buffer,
+    pub size: u32,
+    pub mip_levels: u32,
+    pub texture_image_view: vk::ImageView,
+    pub texture_sampler: vk::Sampler,
+    pub descriptor_sets: Vec<vk::DescriptorSet>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct AppData {
     pub messenger: vk::DebugUtilsMessengerEXT,
@@ -43,11 +54,11 @@ pub struct AppData {
     pub texture_image_memory: vk::DeviceMemory,
     pub texture_image_view: vk::ImageView,
     pub texture_sampler: vk::Sampler,
-    
+
     pub depth_image: vk::Image,
     pub depth_image_memory: vk::DeviceMemory,
     pub depth_image_view: vk::ImageView,
-    
     // mipmap
-    
+    pub static_drawcalls: Vec<DrawCall>,
+    pub dynamic_drawcalls: Vec<DrawCall>,
 }
