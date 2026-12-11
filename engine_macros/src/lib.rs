@@ -48,7 +48,7 @@ impl ToTokens for ComponentTypeIdMode {
 ///
 /// # Use
 /// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
-/// Provides the `component_id` and `active` fields,
+/// Provides the `active` field,
 /// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
 /// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
 ///
@@ -224,7 +224,7 @@ pub fn type_comp_derive(input: TokenStream) -> TokenStream {
 }
 
 /// Initializes some global data required for working with `Component`s.
-/// Provides the global `COMPONENT_ID_COUNTER` variable that keeps track of the number of components and assigns their IDs.
+/// Provides the global `COMPONENT_ID_COUNTER` variable that keeps track of the number of components and assigns their IDs. Currently deprecated.
 /// ## Methods
 /// ```
 /// pub fn increment(&self) -> usize; // Returns the current counter value and then increments it by 1
@@ -300,7 +300,13 @@ struct ComponentConstructorArgs {
     active: Option<bool>
 }
 
-/// Ensures that a custom constructor for a `Component` increments the global component ID counter. Provides the `component_id` and `active` variables.
+/// Ensures that a custom constructor is ok. Provides the `active` variable.
+/// # Usage
+/// ```
+/// // Sets the 'active' variable to true.
+/// #[component_constructor(active = true)] 
+/// fn my_constructor()
+/// ```
 #[proc_macro_attribute]
 pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemFn);
