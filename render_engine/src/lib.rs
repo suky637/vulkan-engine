@@ -57,7 +57,7 @@ use std::ffi::CStr;
 use std::os::raw::c_void;
 
 pub use app::*;
-use appdata::*;
+pub use appdata::*;
 use buffer::*;
 use command_buffers::*;
 use debug::*;

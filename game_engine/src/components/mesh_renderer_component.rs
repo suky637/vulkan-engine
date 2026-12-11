@@ -28,6 +28,12 @@ impl MeshRendererComponent {
         let (vertex_buffer, vertex_buffer_memory) = create_vertex_buffer(app, &vertices).unwrap();
         let (index_buffer, index_buffer_memory) = create_index_buffer(app, &indices).unwrap();
 
+        app.data.static_drawcalls.push(DrawCall {
+            vertex_buffer,
+            index_buffer,
+            size: indices.len() as u32,
+        });
+
         MeshRendererComponent {
             vertices,
             indices,

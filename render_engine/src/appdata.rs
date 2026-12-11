@@ -1,5 +1,12 @@
 use crate::*;
 
+#[derive(Debug, Clone)]
+pub struct DrawCall {
+    pub vertex_buffer: vk::Buffer,
+    pub index_buffer: vk::Buffer,
+    pub size: u32,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct AppData {
     pub messenger: vk::DebugUtilsMessengerEXT,
@@ -48,4 +55,6 @@ pub struct AppData {
     pub depth_image_memory: vk::DeviceMemory,
     pub depth_image_view: vk::ImageView,
     // mipmap
+    pub static_drawcalls: Vec<DrawCall>,
+    pub dynamic_drawcalls: Vec<DrawCall>,
 }
