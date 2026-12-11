@@ -56,7 +56,6 @@ impl MeshRendererComponent {
             texture_image_memory,
             texture_image_view,
             texture_sampler,
-            component_id,
             active,
         }
     }
