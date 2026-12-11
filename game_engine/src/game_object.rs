@@ -17,7 +17,7 @@ impl GameObject {
     }
 
     ///Removes the first component of `type_id`, returning `None` if none is found.
-    pub fn remove_first_of(
+    pub fn take_first_of(
         &mut self,
         type_id: std::any::TypeId,
     ) -> Option<Box<dyn component::Component>> {
@@ -31,7 +31,7 @@ impl GameObject {
     }
     
     ///Removes the last component of `type_id`, returning `None` if none is found.
-    pub fn remove_last_of(
+    pub fn take_last_of(
         &mut self,
         type_id: std::any::TypeId,
     ) -> Option<Box<dyn component::Component>> {
@@ -45,7 +45,7 @@ impl GameObject {
     }
 
     ///Removes the first `n` `Component`s. If there are not `n` `Component`s matching the type, it will return as many as do exist.
-    pub fn remove_first_n_of(
+    pub fn take_first_n_of(
         &mut self,
         type_id: std::any::TypeId,
         n: usize,
@@ -64,7 +64,7 @@ impl GameObject {
     }
 
     ///Removes the last `n` `Component`s. If there are not `n` `Component`s matching the type, it will return as many as do exist.
-    pub fn remove_last_n_of(
+    pub fn take_last_n_of(
         &mut self,
         type_id: std::any::TypeId,
         n: usize,
