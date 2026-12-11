@@ -2,8 +2,7 @@ use darling::{FromMeta, ast::NestedMeta};
 use proc_macro::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-    self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, Stmt, parse::Parser,
-    parse_macro_input, token::Struct,
+    self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, Stmt, parse::{Parse, Parser}, parse_macro_input, token::Struct,
 };
 
 #[derive(Debug, FromMeta)]
@@ -74,7 +73,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     let vis = &input.vis;
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
 
-    // adds a __component_id field
+    /*
     if let Fields::Named(ref mut fields) = input.fields {
         fields.named.push(
             syn::Field::parse_named
@@ -89,7 +88,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
         .to_compile_error()
         .into();
     }
-
+ */ 
     if let Fields::Named(ref mut fields) = input.fields {
         fields.named.push(
             syn::Field::parse_named
@@ -115,7 +114,7 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
                     || f.ident.as_ref().unwrap() == "active")
             })
              */
-            .filter(|f| f.ident.as_ref().unwrap() != "component_id")
+            //.filter(|f| f.ident.as_ref().unwrap() != "component_id")
             .filter(|f| f.ident.as_ref().unwrap() != "active")
             .collect(),
         _ => unreachable!(),
@@ -157,14 +156,17 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             #vis const fn type_id() -> std::any::TypeId {
                 std::any::TypeId::of::<Self>()
             }
+            /*
             /// Returns the component ID.
+            
             #vis fn id(&self) -> usize {
                 self.component_id
             }
             /// Returns the component ID.
             #vis fn component_id(&self) -> usize {
                 self.id()
-            }
+            } 
+            */
             /*
             /// Compares the type of `Self` with that of another `Component`.
             #vis fn same_type_as(ty: std::any::TypeId) -> bool {
@@ -190,10 +192,10 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             impl #impl_generics #name #ty_generics #where_clause {
                 /// The default constructor for `Self`. Has one parameter per field excluding `component_id`, which is automatically set.
                 #vis fn #constructor_name(#(#field_names: #field_types),*) -> Self {
-                    let component_id = COMPONENT_ID_COUNTER.increment();
+                    //let component_id = COMPONENT_ID_COUNTER.increment();
                     Self {
                         #(#field_names_clone,)*
-                        component_id,
+                        //component_id,
                         active: false,
                     }
                 }
@@ -292,24 +294,47 @@ pub fn initialize_components(mode: TokenStream) -> TokenStream {
     }.into()
 }
 
+#[derive(Debug, FromMeta)]
+struct ComponentConstructorArgs {
+    #[darling(default)]
+    active: Option<bool>
+}
+
 /// Ensures that a custom constructor for a `Component` increments the global component ID counter. Provides the `component_id` and `active` variables.
 #[proc_macro_attribute]
 pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemFn);
     let name = &input.sig.ident;
     let vis = &input.vis;
+    
+    let attr_args = match NestedMeta::parse_meta_list(args.into()) {
+        Ok(v) => v,
+        Err(e) => return e.to_compile_error().into()
+    };
+    
+    let args  = match ComponentConstructorArgs::from_list(&attr_args) {
+        Ok(v) => v,
+        Err(e) => return e.write_errors().into()
+    };
+    
+    let active = match args.active {
+        Some(active) => active,
+        None => false
+    };
 
+    /*
     let component_id_tok = quote! {
         let component_id = COMPONENT_ID_COUNTER.increment();
     };
     let component_id_stmt = syn::parse2(component_id_tok).unwrap();
+    input.block.stmts.insert(0, component_id_stmt);
+     */
 
     let active_tok = quote! {
-        let active = false;
+        let active = #active;
     };
     let active_stmt: Stmt = syn::parse2(active_tok).unwrap();
 
-    input.block.stmts.insert(0, component_id_stmt);
     input.block.stmts.insert(0, active_stmt);
 
     quote! {
