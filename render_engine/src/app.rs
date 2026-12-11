@@ -29,7 +29,7 @@ impl App {
             Event::WindowEvent { event, .. } => match event {
                 WindowEvent::RedrawRequested if !elwt.exiting() && !self.minimized => {
                     update();
-                    unsafe { self.render(&window) }.unwrap()
+                    unsafe { self.render(&window) }.unwrap();
                 }
                 WindowEvent::CloseRequested => {
                     elwt.exit();
@@ -163,6 +163,7 @@ impl App {
             self.resized = false;
             self.recreate_swapchain(window)?;
         } else if let Err(e) = result {
+
             return Err(anyhow!(e));
         }
 
@@ -241,6 +242,11 @@ impl App {
         create_uniform_buffers(&self.instance, &self.device, &mut self.data)?;
         create_descriptor_pool(&self.device, &mut self.data)?;
         create_descriptor_sets(&self.device, &mut self.data)?;
+        for i in 0..self.data.static_drawcalls.len() {
+            let mut draw_call = std::mem::take(&mut self.data.static_drawcalls[i]);
+            create_descriptor_set(&mut draw_call, self)?;
+            self.data.static_drawcalls[i] = draw_call;
+        }
         create_command_buffers(&self.device, &mut self.data)?;
         /*
         self.data

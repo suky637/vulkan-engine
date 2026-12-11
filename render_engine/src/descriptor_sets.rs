@@ -2,6 +2,7 @@ use crate::*;
 
 pub unsafe fn create_descriptor_set(draw_call: &mut DrawCall, app: &App) -> Result<()> {
     let layouts = vec![app.data.descriptor_set_layout; app.data.swapchain_images.len()];
+    //println!("app.data.swachain_images.len() {}", app.data.swapchain_images.len());
 
     let info = vk::DescriptorSetAllocateInfo::builder()
         .descriptor_pool(app.data.descriptor_pool)

@@ -81,7 +81,6 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
             device.cmd_bind_vertex_buffers(*command_buffer, 0, &[d.vertex_buffer], &[0]);
             device.cmd_bind_index_buffer(*command_buffer, d.index_buffer, 0, vk::IndexType::UINT32);
 
-            println!("{:?}", d.descriptor_sets);
             device.cmd_bind_descriptor_sets(
                 *command_buffer,
                 vk::PipelineBindPoint::GRAPHICS,
@@ -92,10 +91,11 @@ pub unsafe fn create_command_buffers(device: &Device, data: &mut AppData) -> Res
             );
 
             device.cmd_draw_indexed(*command_buffer, d.size, 1, 0, 0, 0);
+            
         });
 
+        
         device.cmd_end_render_pass(*command_buffer);
-
         device.end_command_buffer(*command_buffer)?;
     }
 
