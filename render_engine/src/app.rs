@@ -1,13 +1,18 @@
 use cgmath::{Deg, point3, vec3};
+use winit::dpi::PhysicalPosition;
 use winit::event::KeyEvent;
+use winit::event::MouseButton;
 
 use crate::*;
+use std::collections::VecDeque;
 use std::ptr::copy_nonoverlapping as memcpy;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::time::Instant;
 
-pub static KEYBOARD_EVENTS: OnceLock<Mutex<Vec<KeyEvent>>> = OnceLock::new();
+pub static KEYBOARD_EVENTS: Mutex<VecDeque<KeyEvent>> = Mutex::new(VecDeque::new());
+pub static MOUSE_BUTTONS: Mutex<VecDeque<MouseButton>> = Mutex::new(VecDeque::new());
+pub static MOUSE_POSITIONS: Mutex<VecDeque<PhysicalPosition<f64>>> = Mutex::new(VecDeque::new());
 
 #[derive(Clone, Debug)]
 pub struct App {
@@ -52,10 +57,29 @@ impl App {
                     event,
                     is_synthetic,
                 } => {
-                    let mut kb_events = KEYBOARD_EVENTS.get().unwrap().lock().unwrap();
-                    if kb_events.len() < 256 {
-                        kb_events.push(event);
+                    if KEYBOARD_EVENTS.lock().unwrap().len() >= 64 {
+                        KEYBOARD_EVENTS.lock().unwrap().pop_back();
                     }
+                    KEYBOARD_EVENTS.lock().unwrap().push_front(event);
+                }
+                WindowEvent::MouseInput {
+                    device_id,
+                    state,
+                    button,
+                } => {
+                    if MOUSE_BUTTONS.lock().unwrap().len() >= 16 {
+                        MOUSE_BUTTONS.lock().unwrap().pop_back();
+                    }
+                    MOUSE_BUTTONS.lock().unwrap().push_front(button);
+                }
+                WindowEvent::CursorMoved {
+                    device_id,
+                    position,
+                } => {
+                    if MOUSE_POSITIONS.lock().unwrap().len() >= 256 {
+                        MOUSE_POSITIONS.lock().unwrap().pop_back();
+                    }
+                    MOUSE_POSITIONS.lock().unwrap().push_front(position);
                 }
                 _ => {}
             },
@@ -103,8 +127,6 @@ impl App {
         dep_load_model(&mut data)?;
         dep_create_vertex_buffer(&instance, &device, &mut data)?;
         dep_create_index_buffer(&instance, &device, &mut data)?;*/
-
-        KEYBOARD_EVENTS.set(Mutex::new(vec![]));
 
         Ok(Self {
             entry,

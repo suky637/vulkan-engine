@@ -1102,6 +1102,7 @@ name = "render_engine"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "arrayvec",
  "cgmath",
  "log",
  "png",

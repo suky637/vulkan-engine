@@ -17,20 +17,18 @@ fn main() {
 
     let mut scene = Scene::create(vec![
         game_object::GameObject::default()
-            .init_component(PrintComponent::create(String::from("Hello, world!")).boxed())
-            .init_component(
-                MeshRendererComponent::create(
-                    "resources/viking_room.obj",
-                    "resources/viking_room.png",
-                    &mut app,
-                )
-                .boxed(),
-            ),
+            .init_component(PrintComponent::create(String::from("Hello, world!")).boxed()), /*.init_component(
+                                                                                                MeshRendererComponent::create(
+                                                                                                    "resources/viking_room.obj",
+                                                                                                    "resources/viking_room.png",
+                                                                                                    &mut app,
+                                                                                                )
+                                                                                                .boxed(),
+                                                                                            ),*/
     ]);
 
     app.run(event, &window, || {
-        let kb_events = KEYBOARD_EVENTS.get().unwrap().lock().unwrap();
-        println!("Length: {}", kb_events.len());
+        println!("Length: {}", KEYBOARD_EVENTS.lock().unwrap().len());
         scene.update();
     })
     .unwrap();
