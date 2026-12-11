@@ -10,7 +10,7 @@ pub struct MeshRendererComponent {
     pub vertex_buffer_memory: vk::DeviceMemory,
     pub index_buffer: vk::Buffer,
     pub index_buffer_memory: vk::DeviceMemory,
-    // ---
+    / ---
     pub descriptor_set_layout: vk::DescriptorSetLayout,
     pub uniform_buffers: Vec<vk::Buffer>,
     pub uniform_buffers_memory: Vec<vk::DeviceMemory>,

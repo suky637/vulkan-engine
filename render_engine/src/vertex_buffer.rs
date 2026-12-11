@@ -1,11 +1,31 @@
+use vulkanalia::vk::DeviceMemory;
+
 use crate::*;
 use std::ptr::copy_nonoverlapping as memcpy;
 
-pub unsafe fn create_vertex_buffer(
+pub fn create_vertex_buffer(app: &mut App) -> Result<(vk::Buffer, vk::DeviceMemory)> {
+    let (vertex_buffer, vertex_buffer_memory) =
+        unsafe { unsafe_create_vertex_buffer(&app.instance, &app.device, &mut app.data)? };
+    Ok((vertex_buffer, vertex_buffer_memory))
+}
+
+pub fn dep_create_vertex_buffer(
     instance: &Instance,
     device: &Device,
     data: &mut AppData,
 ) -> Result<()> {
+    let (vertex_buffer, vertex_buffer_memory) =
+        unsafe { unsafe_create_vertex_buffer(instance, device, data)? };
+    data.vertex_buffer = vertex_buffer;
+    data.vertex_buffer_memory = vertex_buffer_memory;
+    Ok(())
+}
+
+unsafe fn unsafe_create_vertex_buffer(
+    instance: &Instance,
+    device: &Device,
+    data: &mut AppData,
+) -> Result<(vk::Buffer, vk::DeviceMemory)> {
     let size = (size_of::<Vertex>() * data.vertices.len()) as u64;
 
     let (staging_buffer, staging_buffer_memory) = create_buffer(
@@ -31,13 +51,13 @@ pub unsafe fn create_vertex_buffer(
         vk::MemoryPropertyFlags::DEVICE_LOCAL,
     )?;
 
-    data.vertex_buffer = vertex_buffer;
-    data.vertex_buffer_memory = vertex_buffer_memory;
+    let out_vertex_buffer = vertex_buffer;
+    let out_vertex_buffer_memory = vertex_buffer_memory;
 
     copy_buffer(device, data, staging_buffer, vertex_buffer, size)?;
 
     device.destroy_buffer(staging_buffer, None);
     device.free_memory(staging_buffer_memory, None);
 
-    Ok(())
+    Ok((out_vertex_buffer, out_vertex_buffer_memory))
 }

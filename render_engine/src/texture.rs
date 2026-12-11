@@ -3,13 +3,35 @@ use std::ptr::copy_nonoverlapping as memcpy;
 
 use std::fs::File;
 
-pub unsafe fn create_texture_image(
+pub fn create_texture_image(app: &mut App, path: &str) -> Result<(vk::Image, vk::DeviceMemory)> {
+    let (image, image_memory) =
+        unsafe { unsafe_create_texture_image(&app.instance, &app.device, &mut app.data, path)? };
+
+    Ok((image, image_memory))
+}
+
+pub fn dep_create_texture_image(
     instance: &Instance,
     device: &Device,
     data: &mut AppData,
 ) -> Result<()> {
+    let (image, image_memory) =
+        unsafe { unsafe_create_texture_image(instance, device, data, &handle_texture())? };
+
+    data.texture_image = image;
+    data.texture_image_memory = image_memory;
+
+    Ok(())
+}
+
+unsafe fn unsafe_create_texture_image(
+    instance: &Instance,
+    device: &Device,
+    data: &mut AppData,
+    path: &str,
+) -> Result<(vk::Image, vk::DeviceMemory)> {
     //let image = File::open("resources/texture.png")?;
-    let image = File::open(handle_texture())?;
+    let image = File::open(path)?;
 
     let decoder = png::Decoder::new(image);
     let mut reader = decoder.read_info()?;
@@ -47,13 +69,13 @@ pub unsafe fn create_texture_image(
         vk::MemoryPropertyFlags::DEVICE_LOCAL,
     )?;
 
-    data.texture_image = texture_image;
-    data.texture_image_memory = texture_image_memory;
+    let out_texture_image = texture_image;
+    let out_texture_image_memory = texture_image_memory;
 
     transition_image_layout(
         device,
         data,
-        data.texture_image,
+        out_texture_image,
         vk::Format::R8G8B8A8_SRGB,
         vk::ImageLayout::UNDEFINED,
         vk::ImageLayout::TRANSFER_DST_OPTIMAL,
@@ -63,7 +85,7 @@ pub unsafe fn create_texture_image(
         device,
         data,
         staging_buffer,
-        data.texture_image,
+        out_texture_image,
         width,
         height,
     )?;
@@ -71,7 +93,7 @@ pub unsafe fn create_texture_image(
     transition_image_layout(
         device,
         data,
-        data.texture_image,
+        out_texture_image,
         vk::Format::R8G8B8A8_SRGB,
         vk::ImageLayout::TRANSFER_DST_OPTIMAL,
         vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL,
@@ -80,7 +102,7 @@ pub unsafe fn create_texture_image(
     device.destroy_buffer(staging_buffer, None);
     device.free_memory(staging_buffer_memory, None);
 
-    Ok(())
+    Ok((out_texture_image, out_texture_image_memory))
 }
 
 pub unsafe fn create_image(
@@ -140,20 +162,16 @@ pub unsafe fn transition_image_layout(
 ) -> Result<()> {
     let aspect_mask = if new_layout == vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL {
         match format {
-            vk::Format::D32_SFLOAT_S8_UINT | vk::Format::D24_UNORM_S8_UINT =>
-                vk::ImageAspectFlags::DEPTH | vk::ImageAspectFlags::STENCIL,
-            _ => vk::ImageAspectFlags::DEPTH
+            vk::Format::D32_SFLOAT_S8_UINT | vk::Format::D24_UNORM_S8_UINT => {
+                vk::ImageAspectFlags::DEPTH | vk::ImageAspectFlags::STENCIL
+            }
+            _ => vk::ImageAspectFlags::DEPTH,
         }
     } else {
         vk::ImageAspectFlags::COLOR
     };
-    
-    let (
-        src_access_mask
-        , dst_access_mask
-        , src_stage_mask
-        , dst_stage_mask
-    ) =
+
+    let (src_access_mask, dst_access_mask, src_stage_mask, dst_stage_mask) =
         match (old_layout, new_layout) {
             (vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL) => (
                 vk::AccessFlags::empty(),
@@ -161,10 +179,11 @@ pub unsafe fn transition_image_layout(
                 vk::PipelineStageFlags::TOP_OF_PIPE,
                 vk::PipelineStageFlags::TRANSFER,
             ),
-            
+
             (vk::ImageLayout::UNDEFINED, vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL) => (
                 vk::AccessFlags::empty(),
-                vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_READ | vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE,
+                vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_READ
+                    | vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE,
                 vk::PipelineStageFlags::TOP_OF_PIPE,
                 vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS,
             ),
@@ -176,7 +195,7 @@ pub unsafe fn transition_image_layout(
             ),
             _ => {
                 eprintln!("{:?}, {:?}", old_layout, new_layout);
-                return Err(anyhow!("Unsupported image layout transition!"))
+                return Err(anyhow!("Unsupported image layout transition!"));
             }
         };
 
@@ -255,7 +274,7 @@ unsafe fn copy_buffer_to_image(
     Ok(())
 }
 
-pub unsafe fn create_texture_sampler(device: &Device, data: &mut AppData, ) -> Result<()> {
+pub unsafe fn create_texture_sampler(device: &Device, data: &mut AppData) -> Result<()> {
     let info = vk::SamplerCreateInfo::builder()
         .mag_filter(vk::Filter::LINEAR) // TRY CHANGE
         .min_filter(vk::Filter::LINEAR)
@@ -272,10 +291,8 @@ pub unsafe fn create_texture_sampler(device: &Device, data: &mut AppData, ) -> R
         .mip_lod_bias(0.0)
         .min_lod(0.0)
         .max_lod(0.0);
-    
+
     data.texture_sampler = device.create_sampler(&info, None)?;
-    
-    
-    
+
     Ok(())
 }

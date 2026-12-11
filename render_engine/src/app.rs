@@ -7,9 +7,9 @@ use std::time::Instant;
 #[derive(Clone, Debug)]
 pub struct App {
     entry: Entry,
-    instance: Instance,
-    data: AppData,
-    device: Device,
+    pub instance: Instance,
+    pub data: AppData,
+    pub device: Device,
     frame: usize,
     pub resized: bool,
     start: Instant,
@@ -75,17 +75,19 @@ impl App {
         create_command_pool(&instance, &device, &mut data)?;
         create_depth_objects(&instance, &device, &mut data)?;
         create_framebuffers(&device, &mut data)?;
-        create_texture_image(&instance, &device, &mut data)?;
-        create_texture_image_view(&device, &mut data)?;
-        create_texture_sampler(&device, &mut data)?;
-        dep_load_model(&mut data)?;
-        create_vertex_buffer(&instance, &device, &mut data)?;
-        create_index_buffer(&instance, &device, &mut data)?;
         create_uniform_buffers(&instance, &device, &mut data)?;
         create_descriptor_pool(&device, &mut data)?;
         create_descriptor_sets(&device, &mut data)?;
         create_command_buffers(&device, &mut data)?;
         create_sync_objects(&device, &mut data)?;
+
+        // ONLY THOSE ARE REQUIRED TO RENDER A MODEL !!!
+        dep_create_texture_image(&instance, &device, &mut data)?;
+        create_texture_image_view(&device, &mut data)?;
+        create_texture_sampler(&device, &mut data)?;
+        dep_load_model(&mut data)?;
+        dep_create_vertex_buffer(&instance, &device, &mut data)?;
+        dep_create_index_buffer(&instance, &device, &mut data)?;
 
         Ok(Self {
             entry,
