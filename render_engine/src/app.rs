@@ -116,7 +116,7 @@ impl App {
         create_framebuffers(&device, &mut data)?;
         create_uniform_buffers(&instance, &device, &mut data)?;
         create_descriptor_pool(&device, &mut data)?;
-        create_descriptor_sets(&device, &mut data)?;
+        //create_descriptor_sets(&device, &mut data)?;
         create_command_buffers(&device, &mut data)?;
         create_sync_objects(&device, &mut data)?;
 
@@ -279,7 +279,11 @@ impl App {
         create_framebuffers(&self.device, &mut self.data)?;
         create_uniform_buffers(&self.instance, &self.device, &mut self.data)?;
         create_descriptor_pool(&self.device, &mut self.data)?;
-        create_descriptor_sets(&self.device, &mut self.data)?;
+        let mut draw_calls = std::mem::take(&mut self.data.static_drawcalls);
+        for draw_call in &mut draw_calls {
+            create_descriptor_set(draw_call, self)?;
+        }
+        //create_descriptor_sets(&self.device, &mut self.data)?;
         create_command_buffers(&self.device, &mut self.data)?;
         /*
         self.data
