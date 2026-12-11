@@ -1,8 +1,13 @@
 use cgmath::{Deg, point3, vec3};
+use winit::event::KeyEvent;
 
 use crate::*;
 use std::ptr::copy_nonoverlapping as memcpy;
+use std::sync::Mutex;
+use std::sync::OnceLock;
 use std::time::Instant;
+
+pub static KEYBOARD_EVENTS: OnceLock<Mutex<Vec<KeyEvent>>> = OnceLock::new();
 
 #[derive(Clone, Debug)]
 pub struct App {
@@ -40,6 +45,16 @@ impl App {
                     } else {
                         self.minimized = false;
                         self.resized = true;
+                    }
+                }
+                WindowEvent::KeyboardInput {
+                    device_id,
+                    event,
+                    is_synthetic,
+                } => {
+                    let mut kb_events = KEYBOARD_EVENTS.get().unwrap().lock().unwrap();
+                    if kb_events.len() < 256 {
+                        kb_events.push(event);
                     }
                 }
                 _ => {}
@@ -88,6 +103,8 @@ impl App {
         dep_load_model(&mut data)?;
         dep_create_vertex_buffer(&instance, &device, &mut data)?;
         dep_create_index_buffer(&instance, &device, &mut data)?;*/
+
+        KEYBOARD_EVENTS.set(Mutex::new(vec![]));
 
         Ok(Self {
             entry,
