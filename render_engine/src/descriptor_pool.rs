@@ -1,8 +1,11 @@
 use crate::*;
 
 ///Verified ?
-pub unsafe fn create_descriptor_pool(device: &Device, data: &mut AppData) -> Result<()> {
-    let max_objects = 100;
+pub unsafe fn create_descriptor_pool(
+    device: &Device,
+    data: &mut AppData,
+    max_objects: usize,
+) -> Result<()> {
     let count = (data.swapchain_images.len() * max_objects) as u32;
     let ubo_size = vk::DescriptorPoolSize::builder()
         .type_(vk::DescriptorType::UNIFORM_BUFFER)
