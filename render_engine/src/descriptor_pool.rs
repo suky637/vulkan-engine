@@ -7,6 +7,7 @@ pub unsafe fn create_descriptor_pool(
     max_objects: usize,
 ) -> Result<()> {
     let count = (data.swapchain_images.len() * max_objects) as u32;
+    //let count = data.swapchain_images.len() as u32;
     let ubo_size = vk::DescriptorPoolSize::builder()
         .type_(vk::DescriptorType::UNIFORM_BUFFER)
         .descriptor_count(count);

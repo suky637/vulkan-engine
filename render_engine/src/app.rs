@@ -279,12 +279,24 @@ impl App {
         create_depth_objects(&self.instance, &self.device, &mut self.data)?;
         create_framebuffers(&self.device, &mut self.data)?;
         create_uniform_buffers(&self.instance, &self.device, &mut self.data)?;
+        
+        let count = self.data.static_drawcalls.len() + self.data.dynamic_drawcalls.len();
+        create_descriptor_pool(&self.device, &mut self.data, count)?;
+        create_descriptor_sets(&self.device, &mut self.data)?;
+        for i in 0..self.data.static_drawcalls.len() {
+            let mut draw_call = std::mem::take(&mut self.data.static_drawcalls[i]);
+            create_descriptor_set(&mut draw_call, self)?;
+            self.data.static_drawcalls[i] = draw_call;
+        }
+        /*
         let count = self.data.static_drawcalls.len() + self.data.dynamic_drawcalls.len();
         create_descriptor_pool(&self.device, &mut self.data, count)?;
         let mut draw_calls = std::mem::take(&mut self.data.static_drawcalls);
         for draw_call in &mut draw_calls {
             create_descriptor_set(draw_call, self)?;
         }
+         */
+        
         //create_descriptor_sets(&self.device, &mut self.data)?;
         create_command_buffers(&self.device, &mut self.data)?;
         /*
