@@ -200,9 +200,9 @@ impl App {
             || result == Err(vk::ErrorCode::OUT_OF_DATE_KHR);
         if self.resized || changed {
             self.resized = false;
-            self.recreate_swapchain(window)?;
+            self.recreate_swapchain(window).expect("Failed to recreate swapchain");
+            
         } else if let Err(e) = result {
-
             return Err(anyhow!(e));
         }
 
@@ -282,11 +282,15 @@ impl App {
         
         let count = self.data.static_drawcalls.len() + self.data.dynamic_drawcalls.len();
         create_descriptor_pool(&self.device, &mut self.data, count)?;
-        create_descriptor_sets(&self.device, &mut self.data)?;
+        
         for i in 0..self.data.static_drawcalls.len() {
             let mut draw_call = std::mem::take(&mut self.data.static_drawcalls[i]);
-            create_descriptor_set(&mut draw_call, self)?;
+            create_descriptor_set(&mut draw_call, self).expect("Create descriptor set failure in App::recreate_swapchain");
             self.data.static_drawcalls[i] = draw_call;
+        }
+        #[cfg(not (target_os = "windows"))]
+        {
+            create_descriptor_sets(&self.device, &mut self.data).expect("Call to create_descriptor_sets in App::recreate_swapchain failed");
         }
         /*
         let count = self.data.static_drawcalls.len() + self.data.dynamic_drawcalls.len();
