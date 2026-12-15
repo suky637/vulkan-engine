@@ -1,18 +1,21 @@
-use darling::{FromMeta, ast::NestedMeta};
+use darling::{Error, FromMeta, ast::NestedMeta};
 use proc_macro::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-    self, DeriveInput, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, Stmt, parse::{Parse, Parser}, parse_macro_input, token::Struct,
+    self, DeriveInput, Expr, ExprTuple, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, Stmt, Type, parse::{Parse, Parser}, parse_macro_input, parse_quote, parse2, punctuated::Punctuated, token::Struct
 };
 
-#[derive(Debug, FromMeta)]
-struct ComponentMacroArgs {
-    #[darling(default)]
-    generate_constructor: Option<bool>,
-    //#[darling(default = || String::from("create"))]
-    #[darling(default)]
-    constructor_name: Option<String>,
-}
+mod ident_tuple;
+use ident_tuple::IdentTuple;
+
+mod utils;
+use utils::*;
+
+
+mod arithmetize;
+mod component;
+mod entity;
+
 
 /*
 impl ToTokens for ComponentTypeIdMode {
@@ -27,14 +30,12 @@ impl ToTokens for ComponentTypeIdMode {
 }
  */
 
-/// ```text
 /// Defines a struct as a `Component`, but does not implement the `Component` trait.
 ///
 /// Provides the `component_id` and `active` fields, the `type_id` and `same_type_as` associated functions and the `boxed`, `is_active` and `id` methods.
 /// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
 ///
 /// Automatically implements the `TypeComp` and `Debug trait.
-/// ```
 /// # Examples
 /// ```
 /// //Does not generate the default constructor
@@ -46,166 +47,11 @@ impl ToTokens for ComponentTypeIdMode {
 /// struct MySecondComponent;
 /// ```
 ///
-/// # Use
-/// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
-/// Provides the `active` field,
-/// the `type_id` and `same_type_as` associated functions and the `boxed` and `id` methods.
-/// Provides a default `create` constructor for the `Component` that takes each of the fields as parameters.
-///
-/// # Examples
-/// ```text
-/// //Does not generate the default constructor
-/// #[component(generate_constructor = false)]
-/// struct MyComponent;
-///
-/// //Renames the default constructor to 'build'
-/// #[component(constructor_name = "build"]
-/// struct MySecondComponent;
-///  ```
-///
-/// # Use
+/// # Usage
 /// When using `generate_constructor = false` it is recommended to annotate the custom constructor with `#[component_constructor]` to ensure its `component_id` field is set to the correct value.
 #[proc_macro_attribute]
 pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
-    let mut input = parse_macro_input!(item as ItemStruct);
-    let name = &input.ident;
-    let str_name = name.to_string();
-    let vis = &input.vis;
-    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
-
-    /*
-    if let Fields::Named(ref mut fields) = input.fields {
-        fields.named.push(
-            syn::Field::parse_named
-                .parse2(quote! { component_id: usize })
-                .unwrap(),
-        );
-    } else {
-        return syn::Error::new_spanned(
-            input,
-            "#[component] only supports structs with named fields for my sanity",
-        )
-        .to_compile_error()
-        .into();
-    }
- */ 
-    if let Fields::Named(ref mut fields) = input.fields {
-        fields.named.push(
-            syn::Field::parse_named
-                .parse2(quote! { active: bool })
-                .unwrap(),
-        );
-    } else {
-        return syn::Error::new_spanned(
-            input,
-            "#[component] only supports structs with named fields for my sanity",
-        )
-        .to_compile_error()
-        .into();
-    }
-
-    let original_fields: Vec<_> = match &input.fields {
-        Fields::Named(fields) => fields
-            .named
-            .iter()
-            /*
-            .filter(|f| {
-                !(f.ident.as_ref().unwrap() == "component_id"
-                    || f.ident.as_ref().unwrap() == "active")
-            })
-             */
-            //.filter(|f| f.ident.as_ref().unwrap() != "component_id")
-            .filter(|f| f.ident.as_ref().unwrap() != "active")
-            .collect(),
-        _ => unreachable!(),
-    };
-
-    let field_names = original_fields.iter().map(|f| &f.ident);
-    let field_types = original_fields.iter().map(|f| &f.ty);
-    let field_names_clone = field_names.clone();
-
-    let attr_args = match NestedMeta::parse_meta_list(args.into()) {
-        Ok(v) => v,
-        Err(e) => return e.to_compile_error().into(),
-    };
-
-    let args = match ComponentMacroArgs::from_list(&attr_args) {
-        Ok(v) => v,
-        Err(e) => return e.write_errors().into(),
-    };
-
-    let constructor_name = format_ident!(
-        "{}",
-        match args.constructor_name.clone() {
-            None => String::from("create"),
-            Some(name) => name,
-        }
-    );
-
-    let generate_constructor = match args.generate_constructor {
-        None => true,
-        Some(val) => val,
-    };
-
-    let common = quote! {
-        #[derive(engine_helpers::TypeComp, Debug)]
-        #input
-
-        impl #impl_generics #name #ty_generics #where_clause {
-            /// Returns the `TypeId` of `Self`.
-            #vis const fn type_id() -> std::any::TypeId {
-                std::any::TypeId::of::<Self>()
-            }
-            /*
-            /// Returns the component ID.
-            
-            #vis fn id(&self) -> usize {
-                self.component_id
-            }
-            /// Returns the component ID.
-            #vis fn component_id(&self) -> usize {
-                self.id()
-            } 
-            */
-            /*
-            /// Compares the type of `Self` with that of another `Component`.
-            #vis fn same_type_as(ty: std::any::TypeId) -> bool {
-                Self::type_id() == ty
-            }
-             */
-            /// Places the instance of `Self` into a `Box`.
-            #vis fn boxed(self) -> std::boxed::Box<Self> {
-                std::boxed::Box::new(self)
-            }
-
-            /// Returns whether the component is active or not.
-            #vis fn is_active(&self) -> bool {
-                self.active
-            }
-        }
-    };
-
-    match generate_constructor {
-        true => quote! {
-            #common
-
-            impl #impl_generics #name #ty_generics #where_clause {
-                /// The default constructor for `Self`. Has one parameter per field excluding `component_id`, which is automatically set.
-                #vis fn #constructor_name(#(#field_names: #field_types),*) -> Self {
-                    //let component_id = COMPONENT_ID_COUNTER.increment();
-                    Self {
-                        #(#field_names_clone,)*
-                        //component_id,
-                        active: false,
-                    }
-                }
-            }
-        },
-        false => quote! {
-            #common
-        },
-    }
-    .into()
+    component::component(args, item)
 }
 
 #[proc_macro_derive(TypeComp)]
@@ -231,6 +77,7 @@ pub fn type_comp_derive(input: TokenStream) -> TokenStream {
 /// pub fn count(&self) -> usize; // Returns the total amount of Components that have been created. This is not necessarily equal to the amount of Components in existence.
 /// ```
 #[proc_macro]
+#[deprecated = "Components no longer have a unique ID"]
 pub fn initialize_components(mode: TokenStream) -> TokenStream {
     /*
     let ident = parse_macro_input!(mode as Ident);
@@ -347,4 +194,48 @@ pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStrea
         #input
     }
     .into()
+}
+
+
+
+/// Generates the `Add`, `Sub`, `Mul`, `Div`, `AddAssign`, `SubAssign`, `MulAssign` and `DivAssign` implementations using the field marked by `#[arithmetic]`.
+/// # Usage
+/// Specific trait implementations can be excluded:
+/// ```
+/// #[arithmetize(exclude = (Add, MulAssign))] // This excludes Add and MulAssign
+/// struct Hello {
+///     #[arithmetic]
+///     target: u8
+/// }
+/// ```
+/// 
+/// By default, the trait is implemented for `Self` and the type of the field annotated with `#[arithmetic]`. This second type can be configured:
+/// ```
+/// #[arithmetize(ty = "&str", exclude = (Mul, MulAssign, Div, DivAssign, Sub, SubAssign, AddAssign))]
+/// struct Hello { // The implemented trait is now 'Add<&str> for Hello' and not 'Add<String> for Hello'
+///     #[arithmetic]
+///     target: String
+/// ```
+/// Some types, such as `&str` might need to be passed to `ty` enclosed in quotes.
+#[proc_macro_attribute]
+pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
+    arithmetize::arithmetize(args, item)
+}
+
+/// Marks a struct as being an `Entity`, adding an `id` field.
+#[proc_macro_attribute]
+pub fn entity(args: TokenStream, item: TokenStream) -> TokenStream {
+    entity::entity(args, item)
+}
+
+/// Initializes a sequential `Entity` `ID` allocator.
+#[proc_macro]
+pub fn initialize_entities_simple(tok: TokenStream) -> TokenStream {
+    entity::initialize_entities_simple(tok)
+}
+
+/// Initializes the `Entity` `ID` allocator.
+#[proc_macro]
+pub fn initialize_entities_smart(tok: TokenStream) -> TokenStream {
+    entity::initialize_entities_smart(tok)
 }

@@ -24,3 +24,5 @@ pub trait TypeComp {
         self.as_any().type_id() == ty
     }
 }
+
+pub trait Arithmetic {}
