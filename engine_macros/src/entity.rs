@@ -18,7 +18,7 @@ pub fn entity(args: TokenStream, item: TokenStream) -> TokenStream {
     if let Fields::Named(ref mut fields) = input.fields {
         fields.named.push(
             syn::Field::parse_named
-                .parse2(quote! { id: u64 })
+                .parse2(quote! { #vis id: u64 })
                 .unwrap(),
         );
     } else {

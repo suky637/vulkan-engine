@@ -4,18 +4,17 @@ mod game_object;
 mod landeria_engine;
 mod scene;
 mod transform;
+mod sparse_set;
+mod entity;
 
 use landeria_engine::*;
 use render_engine::{self, create_app, create_window};
+use entity::Entity;
 
 use crate::{components::*, scene::Scene};
 
 engine_helpers::initialize_entities_simple!();
 
-#[entity]
-struct Entity {
-    meow: String
-}
 
 fn main() {
     let (event, window) = create_window("Hello, World", 1280, 720).unwrap();
