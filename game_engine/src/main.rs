@@ -3,9 +3,10 @@ mod components;
 mod game_object;
 mod landeria_engine;
 mod scene;
+mod transform;
 
 use landeria_engine::*;
-use render_engine::{self, KEYBOARD_EVENTS, create_app, create_window};
+use render_engine::{self, create_app, create_window};
 
 use crate::{components::*, scene::Scene};
 
@@ -16,7 +17,7 @@ fn main() {
     let mut app = create_app(&window);
 
     let mut scene = Scene::create(vec![
-        game_object::GameObject::default()
+        game_object::GameObject::new()
             .init_component(PrintComponent::create(String::from("Hello, world!")).boxed())
             .init_component(
                 MeshRendererComponent::create(

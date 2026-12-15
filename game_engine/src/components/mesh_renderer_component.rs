@@ -1,6 +1,6 @@
 use std::default;
 
-use crate::landeria_engine::*;
+use crate::{game_object::GameObject, landeria_engine::*};
 use render_engine::*;
 
 #[component(generate_constructor = false)]
