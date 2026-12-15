@@ -10,7 +10,12 @@ use render_engine::{self, create_app, create_window};
 
 use crate::{components::*, scene::Scene};
 
-initialize_components!();
+engine_helpers::initialize_entities_simple!();
+
+#[entity]
+struct Entity {
+    meow: String
+}
 
 fn main() {
     let (event, window) = create_window("Hello, World", 1280, 720).unwrap();
