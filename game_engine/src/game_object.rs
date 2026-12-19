@@ -22,7 +22,9 @@ impl GameObject {
 
     #[inline]
     pub fn update(&mut self) {
-        self.components.iter_mut().for_each(|c| c.update());
+        let mut components = std::mem::take(&mut self.components);
+        components.iter_mut().for_each(|c| c.update(self));
+        self.components = components;
     }
 
     ///Removes the first component of `type_id`, returning `None` if none is found.

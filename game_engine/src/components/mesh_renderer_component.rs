@@ -66,7 +66,9 @@ impl Component for MeshRendererComponent {
         //println!("{:?}", self.vertices);
     }
 
-    fn update(&mut self) {}
+    fn update(&mut self, game_object: &mut GameObject) {
+        // I genuently do not know how tf I move the game object's transform into the thing
+    }
 
     fn destroy(&mut self) {}
 }
