@@ -23,6 +23,7 @@ mod physical_device;
 mod pipeline;
 mod presentation;
 mod queue_family_indices;
+mod render_object;
 mod render_pass;
 mod swapchain;
 mod texture;

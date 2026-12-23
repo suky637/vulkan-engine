@@ -38,10 +38,10 @@ pub struct AppData {
     pub vertices: Vec<Vertex>,
     pub indices: Vec<u32>,
     // BUFFERS
-    pub vertex_buffer: vk::Buffer,
+    /*pub vertex_buffer: vk::Buffer,
     pub vertex_buffer_memory: vk::DeviceMemory,
     pub index_buffer: vk::Buffer,
-    pub index_buffer_memory: vk::DeviceMemory,
+    pub index_buffer_memory: vk::DeviceMemory,*/
     // ---
     pub descriptor_set_layout: vk::DescriptorSetLayout,
     pub uniform_buffers: Vec<vk::Buffer>,
@@ -59,6 +59,11 @@ pub struct AppData {
     pub depth_image_memory: vk::DeviceMemory,
     pub depth_image_view: vk::ImageView,
     // mipmap
+
+    // !LEGACY!
     pub static_drawcalls: Vec<DrawCall>,
     pub dynamic_drawcalls: Vec<DrawCall>,
+
+    // TODO: finish this
+    pub render_objects: Vec<render_object::RenderObject>,
 }

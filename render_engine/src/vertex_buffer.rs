@@ -11,18 +11,6 @@ pub fn create_vertex_buffer(
     Ok((vertex_buffer, vertex_buffer_memory))
 }
 
-pub fn dep_create_vertex_buffer(
-    instance: &Instance,
-    device: &Device,
-    data: &mut AppData,
-) -> Result<()> {
-    let (vertex_buffer, vertex_buffer_memory) =
-        unsafe { unsafe_create_vertex_buffer(instance, device, data, &Vec::new(), true)? };
-    data.vertex_buffer = vertex_buffer;
-    data.vertex_buffer_memory = vertex_buffer_memory;
-    Ok(())
-}
-
 unsafe fn unsafe_create_vertex_buffer(
     instance: &Instance,
     device: &Device,
