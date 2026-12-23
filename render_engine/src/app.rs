@@ -14,7 +14,7 @@ pub static KEYBOARD_EVENTS: Mutex<VecDeque<KeyEvent>> = Mutex::new(VecDeque::new
 pub static MOUSE_BUTTONS: Mutex<VecDeque<MouseButton>> = Mutex::new(VecDeque::new());
 pub static MOUSE_POSITIONS: Mutex<VecDeque<PhysicalPosition<f64>>> = Mutex::new(VecDeque::new());
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct App {
     entry: Entry,
     pub instance: Instance,

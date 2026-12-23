@@ -16,7 +16,7 @@
     [ ] Frame Resources
     [ ] Resource Manager
   [ ] Fix resource lifetimes
-    [ ] Remove Clone from Vulkan resource owners
+    [X] Remove Clone from Vulkan resource owners
     [ ] Prevent double destruction
     [ ] Destroy buffers and images before freeing memory
     [ ] Clean up on initialization failure

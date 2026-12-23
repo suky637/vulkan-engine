@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Default)]
 pub struct DrawCall {
     pub vertex_buffer: vk::Buffer,
     pub index_buffer: vk::Buffer,
@@ -11,7 +11,7 @@ pub struct DrawCall {
     pub descriptor_sets: Vec<vk::DescriptorSet>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Debug, Default)]
 pub struct AppData {
     pub messenger: vk::DebugUtilsMessengerEXT,
     pub physical_device: vk::PhysicalDevice,
