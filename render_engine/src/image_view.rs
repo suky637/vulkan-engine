@@ -3,13 +3,6 @@ use crate::*;
 pub fn create_texture_image_view(app: &App, texture_image: vk::Image) -> Result<vk::ImageView> {
     Ok(unsafe { unsafe_create_texture_image_view(&app.device, texture_image)? })
 }
-
-pub fn dep_create_texture_image_view(device: &Device, data: &mut AppData) -> Result<()> {
-    data.texture_image_view =
-        unsafe { unsafe_create_texture_image_view(device, data.texture_image)? };
-    Ok(())
-}
-
 unsafe fn unsafe_create_texture_image_view(
     device: &Device,
     texture_image: vk::Image,

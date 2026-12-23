@@ -6,7 +6,7 @@ pub fn create_vertex_buffer(
     vertices: &Vec<Vertex>,
 ) -> Result<(vk::Buffer, vk::DeviceMemory)> {
     let (vertex_buffer, vertex_buffer_memory) = unsafe {
-        unsafe_create_vertex_buffer(&app.instance, &app.device, &mut app.data, vertices, false)?
+        unsafe_create_vertex_buffer(&app.instance, &app.device, &mut app.data, vertices)?
     };
     Ok((vertex_buffer, vertex_buffer_memory))
 }
@@ -16,9 +16,8 @@ unsafe fn unsafe_create_vertex_buffer(
     device: &Device,
     data: &mut AppData,
     vertices: &Vec<Vertex>,
-    depricated: bool,
 ) -> Result<(vk::Buffer, vk::DeviceMemory)> {
-    let vts = if depricated { &data.vertices } else { vertices };
+    let vts = vertices;
     let size = (size_of::<Vertex>() * vts.len()) as u64;
 
     let (staging_buffer, staging_buffer_memory) = create_buffer(

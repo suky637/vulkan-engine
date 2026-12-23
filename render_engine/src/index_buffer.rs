@@ -5,9 +5,8 @@ pub fn create_index_buffer(
     app: &mut App,
     indices: &Vec<u32>,
 ) -> Result<(vk::Buffer, vk::DeviceMemory)> {
-    let (index_buffer, index_buffer_memory) = unsafe {
-        unsafe_create_index_buffer(&app.instance, &app.device, &mut app.data, indices, false)?
-    };
+    let (index_buffer, index_buffer_memory) =
+        unsafe { unsafe_create_index_buffer(&app.instance, &app.device, &mut app.data, indices)? };
     Ok((index_buffer, index_buffer_memory))
 }
 
@@ -16,9 +15,8 @@ unsafe fn unsafe_create_index_buffer(
     device: &Device,
     data: &mut AppData,
     indices: &Vec<u32>,
-    depricated: bool,
 ) -> Result<(vk::Buffer, vk::DeviceMemory)> {
-    let ids = if depricated { &data.indices } else { indices };
+    let ids = indices;
     let size = (size_of::<u32>() * ids.len()) as u64;
 
     let (staging_buffer, staging_buffer_memory) = create_buffer(

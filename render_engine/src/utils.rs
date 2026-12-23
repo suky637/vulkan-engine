@@ -84,12 +84,3 @@ pub fn load_model(path: &str) -> Result<(Vec<Vertex>, Vec<u32>)> {
 
     Ok((vertices, indices))
 }
-
-pub fn dep_load_model(data: &mut AppData) -> Result<()> {
-    let (vertices, indices) = load_model("resources/viking_room.obj")?;
-
-    data.vertices = vertices;
-    data.indices = indices;
-
-    Ok(())
-}

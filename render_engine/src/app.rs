@@ -228,12 +228,6 @@ impl App {
             .image_available_semaphores
             .iter()
             .for_each(|s| self.device.destroy_semaphore(*s, None));
-        self.device.destroy_sampler(self.data.texture_sampler, None);
-        self.device
-            .destroy_image_view(self.data.texture_image_view, None);
-        self.device
-            .free_memory(self.data.texture_image_memory, None);
-        self.device.destroy_image(self.data.texture_image, None);
         self.device
             .destroy_command_pool(self.data.command_pool, None);
         self.device

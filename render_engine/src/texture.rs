@@ -10,20 +10,6 @@ pub fn create_texture_image(app: &mut App, path: &str) -> Result<(vk::Image, vk:
     Ok((image, image_memory))
 }
 
-pub fn dep_create_texture_image(
-    instance: &Instance,
-    device: &Device,
-    data: &mut AppData,
-) -> Result<()> {
-    let (image, image_memory) =
-        unsafe { unsafe_create_texture_image(instance, device, data, &handle_texture())? };
-
-    data.texture_image = image;
-    data.texture_image_memory = image_memory;
-
-    Ok(())
-}
-
 unsafe fn unsafe_create_texture_image(
     instance: &Instance,
     device: &Device,
@@ -276,11 +262,6 @@ unsafe fn copy_buffer_to_image(
 
 pub fn create_texture_sampler(app: &App) -> Result<vk::Sampler> {
     Ok(unsafe { unsafe_create_texture_sampler(&app.device)? })
-}
-
-pub fn dep_create_texture_sampler(device: &Device, data: &mut AppData) -> Result<()> {
-    data.texture_sampler = unsafe { unsafe_create_texture_sampler(device)? };
-    Ok(())
 }
 
 unsafe fn unsafe_create_texture_sampler(device: &Device) -> Result<vk::Sampler> {
