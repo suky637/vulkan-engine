@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use crate::component;
 use crate::transform::Transform;
 
@@ -123,7 +125,7 @@ impl GameObject {
 
     /// Adds a component without initializing it.
     #[inline]
-    pub fn add_component(&mut self, mut component: Box<dyn component::Component>) {
+    pub fn add_component(&mut self, component: Box<dyn component::Component>) {
         self.components.push(component);
     }
 }

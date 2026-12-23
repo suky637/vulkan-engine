@@ -1,5 +1,3 @@
-use std::default;
-
 use crate::{game_object::GameObject, landeria_engine::*};
 use render_engine::*;
 
@@ -66,7 +64,7 @@ impl Component for MeshRendererComponent {
         //println!("{:?}", self.vertices);
     }
 
-    fn update(&mut self, game_object: &mut GameObject) {
+    fn update(&mut self, _game_object: &mut GameObject) {
         // I genuently do not know how tf I move the game object's transform into the thing
     }
 

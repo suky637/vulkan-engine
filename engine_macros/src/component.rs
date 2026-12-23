@@ -12,26 +12,26 @@ struct ComponentMacroArgs {
 pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemStruct);
     let name = &input.ident;
-    let str_name = name.to_string();
+    let _str_name = name.to_string();
     let vis = &input.vis;
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
 
     /*
-    if let Fields::Named(ref mut fields) = input.fields {
-        fields.named.push(
-            syn::Field::parse_named
-                .parse2(quote! { component_id: usize })
-                .unwrap(),
-        );
-    } else {
-        return syn::Error::new_spanned(
-            input,
-            "#[component] only supports structs with named fields for my sanity",
-        )
-        .to_compile_error()
-        .into();
-    }
- */ 
+       if let Fields::Named(ref mut fields) = input.fields {
+           fields.named.push(
+               syn::Field::parse_named
+                   .parse2(quote! { component_id: usize })
+                   .unwrap(),
+           );
+       } else {
+           return syn::Error::new_spanned(
+               input,
+               "#[component] only supports structs with named fields for my sanity",
+           )
+           .to_compile_error()
+           .into();
+       }
+    */
     if let Fields::Named(ref mut fields) = input.fields {
         fields.named.push(
             syn::Field::parse_named
@@ -101,14 +101,14 @@ pub fn component(args: TokenStream, item: TokenStream) -> TokenStream {
             }
             /*
             /// Returns the component ID.
-            
+
             #vis fn id(&self) -> usize {
                 self.component_id
             }
             /// Returns the component ID.
             #vis fn component_id(&self) -> usize {
                 self.id()
-            } 
+            }
             */
             /*
             /// Compares the type of `Self` with that of another `Component`.

@@ -5,25 +5,25 @@ struct ArithmetizeArgs {
     #[darling(default)]
     exclude: Option<IdentTuple>,
     #[darling(with = parse_optional_type)]
-    ty: Option<Type>
+    ty: Option<Type>,
 }
 
 pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemStruct);
     let name = &input.ident;
-    let vis = &input.vis;
-    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
-    
+    let _vis = &input.vis;
+    let (_impl_generics, _ty_generics, _where_clause) = input.generics.split_for_impl();
+
     let mut target_field_ident = None;
     let mut target_field_ty = None;
-    
+
     if let Fields::Named(ref mut fields) = input.fields {
         for field in fields.named.iter_mut() {
             let attr_index = field
                 .attrs
                 .iter()
                 .position(|attr| attr.path().is_ident("arithmetic"));
-            
+
             if let Some(index) = attr_index {
                 target_field_ident = Some(field.ident.clone().unwrap());
                 target_field_ty = Some(field.ty.clone());
@@ -32,52 +32,54 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
             }
         }
     }
-    
+
     /*
     let target_field = input.fields.iter()
         .find(|f| f.attrs.iter().any(|attr| attr.path().is_ident("arithmetic")))
         .expect("No #[arithmetic] target field found");
-    
+
     */
     let target_field_name = match target_field_ident {
         Some(field) => field,
-        None => return syn::Error::new_spanned(
-            &input.ident,
-            "Missing required attribute marker #[arithmetic]"
-        )
-        .to_compile_error()
-        .into()
+        None => {
+            return syn::Error::new_spanned(
+                &input.ident,
+                "Missing required attribute marker #[arithmetic]",
+            )
+            .to_compile_error()
+            .into();
+        }
     };
-    
+
     //let target_field_name = target_field.ident.as_ref().unwrap();
-    
+
     let attr_args = match NestedMeta::parse_meta_list(args.into()) {
         Ok(v) => v,
-        Err(e) => return e.to_compile_error().into()
+        Err(e) => return e.to_compile_error().into(),
     };
-    
+
     let args = match ArithmetizeArgs::from_list(&attr_args) {
         Ok(v) => v,
-        Err(e) => return e.write_errors().into()
+        Err(e) => return e.write_errors().into(),
     };
-    
-    let excluded_trait = args.exclude
-            .map(|t| t.0
-                .into_iter()
+
+    let excluded_trait = args
+        .exclude
+        .map(|t| {
+            t.0.into_iter()
                 .map(|id| id.to_string())
                 .collect::<Vec<String>>()
-            )
-            .unwrap_or_default();
-        
+        })
+        .unwrap_or_default();
+
     let ty = match args.ty {
         Some(ty) => ty,
         None => match target_field_ty {
             Some(ty) => ty,
-            None => parse_quote!(u32)
-        }
+            None => parse_quote!(u32),
+        },
     };
-    
-        
+
     let add = if !excluded_trait.contains(&"Add".to_string()) {
         Some(quote! {
             impl std::ops::Add<#ty> for #name {
@@ -87,7 +89,7 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                     self
                 }
             }
-            
+
             impl std::ops::Add<#name> for #ty {
                 type Output = #name;
                 fn add(self, rhs: #name) -> Self::Output {
@@ -95,8 +97,10 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     let add_assign = if !excluded_trait.contains(&"AddAssign".to_string()) {
         Some(quote! {
             impl std::ops::AddAssign<#ty> for #name {
@@ -105,8 +109,10 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     let sub = if !excluded_trait.contains(&"Sub".to_string()) {
         Some(quote! {
             impl std::ops::Sub<#ty> for #name {
@@ -116,7 +122,7 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                     self
                 }
             }
-            
+
             impl std::ops::Sub<#name> for #ty {
                 type Output = #name;
                 fn sub(self, rhs: #name) -> Self::Output {
@@ -124,8 +130,10 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     let sub_assign = if !excluded_trait.contains(&"SubAssign".to_string()) {
         Some(quote! {
             impl std::ops::SubAssign<#ty> for #name {
@@ -134,8 +142,10 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     let mul = if !excluded_trait.contains(&"Mul".to_string()) {
         Some(quote! {
             impl std::ops::Mul<#ty> for #name {
@@ -145,7 +155,7 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                     self
                 }
             }
-            
+
             impl std::ops::Mul<#name> for #ty {
                 type Output = #name;
                 fn mul(self, rhs: #name) -> Self::Output {
@@ -153,8 +163,10 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     let mul_assign = if !excluded_trait.contains(&"MulAssign".to_string()) {
         Some(quote! {
             impl std::ops::MulAssign<#ty> for #name {
@@ -163,8 +175,10 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     let div = if !excluded_trait.contains(&"Div".to_string()) {
         Some(quote! {
             impl std::ops::Div<#ty> for #name {
@@ -174,7 +188,7 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                     self
                 }
             }
-            
+
             impl std::ops::Div<#name> for #ty {
                 type Output = #name;
                 fn div(self, rhs: #name) -> Self::Output {
@@ -182,8 +196,10 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     let div_assign = if !excluded_trait.contains(&"DivAssign".to_string()) {
         Some(quote! {
             impl std::ops::DivAssign<#ty> for #name {
@@ -192,11 +208,13 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         })
-    } else { None };
-    
+    } else {
+        None
+    };
+
     quote! {
         #input
-        
+
         #add
         #add_assign
         #sub
@@ -205,5 +223,6 @@ pub fn arithmetize(args: TokenStream, item: TokenStream) -> TokenStream {
         #mul_assign
         #div
         #div_assign
-    }.into()
+    }
+    .into()
 }

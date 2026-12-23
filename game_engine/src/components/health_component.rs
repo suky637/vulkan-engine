@@ -1,4 +1,5 @@
-use crate::{component, landeria_engine::Component, arithmetize};
+#![allow(dead_code)]
+use crate::{arithmetize, component};
 #[arithmetize(exclude = (Add, Sub))]
 #[component]
 pub struct HealthComponent {
@@ -10,7 +11,7 @@ pub struct HealthComponent {
 #[arithmetize(ty = "&str", exclude = (Mul, MulAssign, Div, DivAssign, Sub, SubAssign, AddAssign))]
 struct Test {
     #[arithmetic]
-    a: String
+    a: String,
 }
 
 impl HealthComponent {
@@ -18,11 +19,11 @@ impl HealthComponent {
     pub fn reduce(&mut self, by: u32) {
         self.current = self.current.saturating_sub(by);
     }
-    
+
     pub fn incremenent(&mut self, by: u32) {
         self.current = self.current.saturating_add(by);
     }
-    
+
     pub fn set(&mut self, health: u32) {
         self.current = health;
     }

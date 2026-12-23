@@ -1,8 +1,9 @@
-use darling::{Error, FromMeta, ast::NestedMeta};
+use darling::{FromMeta, ast::NestedMeta};
 use proc_macro::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-    self, DeriveInput, Expr, ExprTuple, Fields, Ident, ItemEnum, ItemFn, ItemStruct, Path, Stmt, Type, parse::{Parse, Parser}, parse_macro_input, parse_quote, parse2, punctuated::Punctuated, token::Struct
+    self, DeriveInput, Fields, ItemFn, ItemStruct, Stmt, Type, parse::Parser, parse_macro_input,
+    parse_quote,
 };
 
 mod ident_tuple;
@@ -11,11 +12,9 @@ use ident_tuple::IdentTuple;
 mod utils;
 use utils::*;
 
-
 mod arithmetize;
 mod component;
 mod entity;
-
 
 /*
 impl ToTokens for ComponentTypeIdMode {
@@ -78,7 +77,7 @@ pub fn type_comp_derive(input: TokenStream) -> TokenStream {
 /// ```
 #[proc_macro]
 #[deprecated = "Components no longer have a unique ID"]
-pub fn initialize_components(mode: TokenStream) -> TokenStream {
+pub fn initialize_components(_mode: TokenStream) -> TokenStream {
     /*
     let ident = parse_macro_input!(mode as Ident);
     let word_str = ident.to_string();
@@ -144,35 +143,35 @@ pub fn initialize_components(mode: TokenStream) -> TokenStream {
 #[derive(Debug, FromMeta)]
 struct ComponentConstructorArgs {
     #[darling(default)]
-    active: Option<bool>
+    active: Option<bool>,
 }
 
 /// Ensures that a custom constructor is ok. Provides the `active` variable.
 /// # Usage
 /// ```
 /// // Sets the 'active' variable to true.
-/// #[component_constructor(active = true)] 
+/// #[component_constructor(active = true)]
 /// fn my_constructor()
 /// ```
 #[proc_macro_attribute]
 pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemFn);
-    let name = &input.sig.ident;
-    let vis = &input.vis;
-    
+    let _name = &input.sig.ident;
+    let _vis = &input.vis;
+
     let attr_args = match NestedMeta::parse_meta_list(args.into()) {
         Ok(v) => v,
-        Err(e) => return e.to_compile_error().into()
+        Err(e) => return e.to_compile_error().into(),
     };
-    
-    let args  = match ComponentConstructorArgs::from_list(&attr_args) {
+
+    let args = match ComponentConstructorArgs::from_list(&attr_args) {
         Ok(v) => v,
-        Err(e) => return e.write_errors().into()
+        Err(e) => return e.write_errors().into(),
     };
-    
+
     let active = match args.active {
         Some(active) => active,
-        None => false
+        None => false,
     };
 
     /*
@@ -196,8 +195,6 @@ pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStrea
     .into()
 }
 
-
-
 /// Generates the `Add`, `Sub`, `Mul`, `Div`, `AddAssign`, `SubAssign`, `MulAssign` and `DivAssign` implementations using the field marked by `#[arithmetic]`.
 /// # Usage
 /// Specific trait implementations can be excluded:
@@ -208,7 +205,7 @@ pub fn component_constructor(args: TokenStream, item: TokenStream) -> TokenStrea
 ///     target: u8
 /// }
 /// ```
-/// 
+///
 /// By default, the trait is implemented for `Self` and the type of the field annotated with `#[arithmetic]`. This second type can be configured:
 /// ```
 /// #[arithmetize(ty = "&str", exclude = (Mul, MulAssign, Div, DivAssign, Sub, SubAssign, AddAssign))]

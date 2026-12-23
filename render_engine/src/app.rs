@@ -7,7 +7,6 @@ use crate::*;
 use std::collections::VecDeque;
 use std::ptr::copy_nonoverlapping as memcpy;
 use std::sync::Mutex;
-use std::sync::OnceLock;
 use std::time::Instant;
 
 pub static KEYBOARD_EVENTS: Mutex<VecDeque<KeyEvent>> = Mutex::new(VecDeque::new());

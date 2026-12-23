@@ -1,7 +1,7 @@
 use cgmath::{vec2, vec3};
 
 use crate::*;
-use std::{collections::HashMap, env::args, fs::File, io::BufReader, iter::empty};
+use std::{collections::HashMap, env::args, fs::File, io::BufReader};
 
 pub unsafe fn get_memory_type_index(
     instance: &Instance,

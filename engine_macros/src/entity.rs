@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use super::*;
 
 #[derive(Debug, FromMeta)]
@@ -14,7 +15,7 @@ pub fn entity(args: TokenStream, item: TokenStream) -> TokenStream {
     let name = &input.ident;
     let vis = &input.vis;
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
-    
+
     if let Fields::Named(ref mut fields) = input.fields {
         fields.named.push(
             syn::Field::parse_named
@@ -29,7 +30,7 @@ pub fn entity(args: TokenStream, item: TokenStream) -> TokenStream {
         .to_compile_error()
         .into();
     }
-    
+
     let original_fields: Vec<_> = match &input.fields {
         Fields::Named(fields) => fields
             .named
@@ -38,7 +39,7 @@ pub fn entity(args: TokenStream, item: TokenStream) -> TokenStream {
             .collect(),
         _ => unreachable!(),
     };
-    
+
     let attr_args = match NestedMeta::parse_meta_list(args.into()) {
         Ok(v) => v,
         Err(e) => return e.to_compile_error().into(),
@@ -61,20 +62,20 @@ pub fn entity(args: TokenStream, item: TokenStream) -> TokenStream {
         None => true,
         Some(val) => val,
     };
-    
+
     let field_names = original_fields.iter().map(|f| &f.ident);
     let field_types = original_fields.iter().map(|f| &f.ty);
     let field_names_clone = field_names.clone();
-    
+
     let common = quote! {
         #[derive(Debug)]
         #input
     };
-    
+
     match generate_constructor {
         true => quote! {
-            #common 
-            
+            #common
+
             impl #impl_generics #name #ty_generics #where_clause {
                 /// The default constructor for `Self`. Has one parameter per field excluding `component_id`, which is automatically set.
                 #vis fn #constructor_name(#(#field_names: #field_types),*) -> Self {
@@ -86,8 +87,9 @@ pub fn entity(args: TokenStream, item: TokenStream) -> TokenStream {
                 }
             }
         },
-        false => common
-    }.into()
+        false => common,
+    }
+    .into()
 }
 
 pub fn initialize_entities_simple(_: TokenStream) -> TokenStream {
@@ -109,7 +111,8 @@ pub fn initialize_entities_simple(_: TokenStream) -> TokenStream {
                 self.0.load(std::sync::atomic::Ordering::Relaxed)
             }
         }
-    }.into()
+    }
+    .into()
 }
 
 pub fn initialize_entities_smart(_: TokenStream) -> TokenStream {
@@ -120,13 +123,13 @@ pub fn initialize_entities_smart(_: TokenStream) -> TokenStream {
         pub static ENTITY_ID_ALLOCATOR: SmartEntityIdCounter = SmartEntityIdCounter(
             std::sync::atomic::AtomicU64::new(0)
         );
-        
+
         impl SmartEntityIdCounter {
             /// Returns a new `ID`.
             pub fn alloc(&self) -> u64 {
                 todo!()
             }
-            
+
             /// Frees and `ID` and returns it to the pool.
             pub fn free(&self, id: u64) {
                 todo!()
@@ -137,7 +140,8 @@ pub fn initialize_entities_smart(_: TokenStream) -> TokenStream {
                 todo!()
             }
         }
-    }.into()
+    }
+    .into()
 }
 
 /*
@@ -145,26 +149,26 @@ pub fn initialize_entities_smart(_: TokenStream) -> TokenStream {
 struct EntityConstructorArgs {
     #[darling(default)]
     active: Option<bool>
-} 
+}
 */
 
 /// Provides an `id` variable containing the `ID` assigned to the `Entity`
-pub fn entity_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
+pub fn entity_constructor(_args: TokenStream, item: TokenStream) -> TokenStream {
     let mut input = parse_macro_input!(item as ItemFn);
-    let name = &input.sig.ident;
-    let vis = &input.vis;
-    
+    let _name = &input.sig.ident;
+    let _vis = &input.vis;
+
     /*
     let attr_args = match NestedMeta::parse_meta_list(args.into()) {
         Ok(v) => v,
         Err(e) => return e.to_compile_error().into()
     };
-    
+
     let args  = match EntityConstructorArgs::from_list(&attr_args) {
         Ok(v) => v,
         Err(e) => return e.write_errors().into()
     };
-    
+
     let active = match args.active {
         Some(active) => active,
         None => false
@@ -187,4 +191,3 @@ pub fn entity_constructor(args: TokenStream, item: TokenStream) -> TokenStream {
     }
     .into()
 }
-

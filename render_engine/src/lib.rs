@@ -48,7 +48,6 @@ pub use vulkanalia::vk::{
 pub use vulkanalia::window as vk_window;
 
 use winit::dpi::LogicalSize;
-use winit::error::EventLoopError;
 use winit::event::{Event, WindowEvent};
 use winit::event_loop::EventLoop;
 use winit::window::{Window, WindowBuilder}; // Probably this
@@ -129,9 +128,7 @@ pub fn main() -> Result<()> {
             }
             WindowEvent::CloseRequested => {
                 elwt.exit();
-                unsafe {
-                    app.destroy();
-                }
+                app.destroy();
             }
             WindowEvent::Resized(size) => {
                 if size.width == 0 || size.height == 0 {

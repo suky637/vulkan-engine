@@ -1,3 +1,4 @@
+#![allow(unused_variables)]
 use crate::game_object::GameObject;
 
 pub trait Component: std::fmt::Debug + engine_helpers::TypeComp {

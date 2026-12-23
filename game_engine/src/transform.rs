@@ -1,3 +1,4 @@
+#![allow(dead_code, unused_variables)]
 use render_engine::Vec3;
 
 #[derive(Debug)]
